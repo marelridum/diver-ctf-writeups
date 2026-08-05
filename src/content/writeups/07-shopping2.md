@@ -61,13 +61,3 @@ Diver26{plain-cherry-ca06.smpri194.workers.dev}
    ```text
    Diver26{plain-cherry-ca06.smpri194.workers.dev}
    ```
-
-#### 調査上の補足
-
-Cloudflare Workersの既定ドメインは、一般に次のような構造になる。
-
-```text
-<Worker名>.<アカウント側サブドメイン>.workers.dev
-```
-
-発見したFQDNには`smpri194`が含まれており、`shopping1`で確認したGitHubアカウントとの関連を疑う手掛かりになった。
