@@ -63,7 +63,3 @@ Diver26{smpri194-beep}
    ```text
    Diver26{smpri194-beep}
    ```
-
-#### 調査上の補足
-
-- Gitがインストールされておらず、PowerShell、`winget`、管理者権限も利用できなかったため、ローカルへcloneせずブラウザ上のGistリビジョン画面を使った。
