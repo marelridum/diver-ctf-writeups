@@ -47,7 +47,3 @@ Diver26{https://qr.intro26.workers.dev/q/y0u_r34d_7h3_qr_wi7h0u7_4cc3ss}
    ```text
    Diver26{https://qr.intro26.workers.dev/q/y0u_r34d_7h3_qr_wi7h0u7_4cc3ss}
    ```
-
-#### 補足
-
-リンク先へアクセスせず、iPhoneのカメラが認識したURLをコピーしただけなので、アクセスによる影響を避けながら格納文字列を確認できた。
