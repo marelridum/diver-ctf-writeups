@@ -1,0 +1,23 @@
+---
+const { evidence = [] } = Astro.props;
+const base = import.meta.env.BASE_URL;
+---
+{evidence.length > 0 && (
+  <section class="evidence-list" aria-label="証拠資料">
+    <h3>EVIDENCE</h3>
+    <div class="evidence-grid">
+      {evidence.map((item) => (
+        <figure class:list={['evidence-item', item.status === 'pending' && 'is-pending']}>
+          {item.status === 'available' && item.src ? (
+            <img src={`${base}${item.src.replace(/^\//, '')}`} alt={item.alt ?? item.caption} loading="lazy" />
+          ) : (
+            <div class="evidence-placeholder" role="img" aria-label={`${item.caption}。画像は後日追加予定です。`}>
+              <span>EVIDENCE PENDING</span>
+            </div>
+          )}
+          <figcaption>{item.caption}</figcaption>
+        </figure>
+      ))}
+    </div>
+  </section>
+)}

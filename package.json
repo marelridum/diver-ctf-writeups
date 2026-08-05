@@ -1,0 +1,17 @@
+{
+  "name": "diver-ctf-writeups-site",
+  "type": "module",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "check:public": "python3 scripts/public_content_check.py"
+  },
+  "dependencies": {
+    "astro": "7.1.6"
+  },
+  "devDependencies": {}
+}

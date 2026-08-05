@@ -1,0 +1,573 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DIVER OSINT CTF 2026 Write-ups Preview</title><style>:root {
+  --bg: #ffffff;
+  --surface: #f5f7f9;
+  --surface-2: #eaf0f4;
+  --text: #111820;
+  --muted: #667381;
+  --line: #cbd3da;
+  --accent: #1379a6;
+  --warning: #9a6810;
+  --header-h: 76px;
+  --timeline-dot-size: 18px;
+  --timeline-x: 38px;
+  --timeline-pad-y: 2.5%;
+  --timeline-rail-y: 6.818%;
+  color-scheme: light;
+  font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans JP", sans-serif;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: calc(var(--header-h) + 18px); background: var(--bg); }
+body { margin: 0; color: var(--text); background: var(--bg); line-height: 1.8; }
+a { color: var(--accent); }
+code, pre, .case-meta, .case-number, .site-kicker, .site-current, .site-counter, .eyebrow { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+.site-header { position: sticky; top: 0; z-index: 20; height: var(--header-h); display:flex; align-items:center; justify-content:space-between; gap:1rem; padding: 12px clamp(16px, 3vw, 38px); border-bottom:1px solid var(--line); background: rgba(255,255,255,.94); backdrop-filter: blur(14px); }
+.site-kicker { margin:0; color:var(--muted); font-size:.72rem; letter-spacing:.16em; }
+.site-current { margin:.1rem 0 0; font-weight:700; }
+.site-counter { display:flex; gap:.55rem; color:var(--muted); }
+.site-grid { display:grid; grid-template-columns: minmax(164px, 13vw) minmax(0, 1fr); max-width: 1500px; margin: 0 auto; }
+.timeline { position:sticky; top:var(--header-h); height:calc(100svh - var(--header-h)); overflow:hidden; border-right:1px solid var(--line); background:var(--bg); }
+.timeline-rail { position:absolute; top:var(--timeline-rail-y); bottom:var(--timeline-rail-y); left:calc(var(--timeline-x) - 1px); width:2px; background:var(--line); border-radius:99px; overflow:hidden; }
+.timeline-progress { --progress:0; position:absolute; inset:0 0 auto; height:calc(var(--progress) * 100%); background:var(--accent); transition:height .28s ease; }
+.timeline-items { height:100%; padding:var(--timeline-pad-y) 14px var(--timeline-pad-y) calc(var(--timeline-x) - (var(--timeline-dot-size) / 2)); display:grid; grid-template-rows:repeat(var(--item-count), minmax(0, 1fr)); }
+.timeline-item { min-height:0; display:flex; align-items:center; gap:13px; color:var(--muted); text-decoration:none; }
+.timeline-dot { position:relative; z-index:2; width:var(--timeline-dot-size); height:var(--timeline-dot-size); flex:0 0 var(--timeline-dot-size); border:2px solid var(--line); border-radius:50%; background:var(--bg); transition:.2s ease; }
+.timeline-label { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font: .72rem ui-monospace, monospace; text-transform:uppercase; }
+.timeline-item.is-active { color:var(--text); }
+.timeline-item.is-active .timeline-dot { border-color:var(--accent); background:var(--accent); transform:scale(1.16); box-shadow:0 0 0 6px rgba(19,121,166,.10); }
+.writeups { min-width:0; }
+.intro-panel { min-height:calc(100svh - var(--header-h)); padding:clamp(54px, 10vw, 130px) clamp(24px, 8vw, 120px); display:flex; flex-direction:column; justify-content:center; border-bottom:1px solid var(--line); }
+.intro-panel h1 { margin:.3rem 0 1.3rem; font-size:clamp(2.8rem, 8vw, 7.5rem); line-height:.92; letter-spacing:-.06em; }
+.intro-panel p:last-child { max-width:62ch; color:var(--muted); font-size:1.06rem; }
+.eyebrow { margin:0; color:var(--accent); font-size:.72rem; letter-spacing:.16em; }
+.writeup-section { min-height:100svh; padding:clamp(52px, 8vw, 110px) clamp(24px, 8vw, 120px) clamp(72px, 10vw, 140px); scroll-margin-top:calc(var(--header-h) + 8px); opacity:.72; transition:opacity .28s ease; }
+.writeup-section:not(:last-child) { border-bottom:1px solid var(--line); }
+.writeup-section.is-current { opacity:1; }
+.case-header { margin-bottom:3.4rem; }
+.case-meta { display:flex; flex-wrap:wrap; gap:.65rem 1rem; align-items:center; color:var(--muted); font-size:.75rem; }
+.case-number { margin:3rem 0 .65rem; color:var(--accent); font-size:.76rem; letter-spacing:.16em; }
+.case-header h2 { margin:0; font-size:clamp(3rem, 8vw, 7rem); line-height:.9; letter-spacing:-.055em; text-transform:uppercase; }
+.answer-box { margin-top:2.2rem; padding:1rem 1.1rem; border:1px dashed rgba(19,121,166,.62); border-radius:12px; background:rgba(19,121,166,.045); display:grid; gap:.35rem; overflow:hidden; }
+.answer-box span { color:var(--muted); font: .7rem ui-monospace, monospace; letter-spacing:.14em; }
+.answer-box code { overflow-wrap:anywhere; color:var(--text); }
+.markdown-body { max-width:850px; }
+.markdown-body h3 { margin:3.3rem 0 1rem; padding-top:1rem; border-top:1px solid var(--line); font-size:1.35rem; }
+.markdown-body h4 { margin:2.5rem 0 .8rem; color:var(--accent); }
+.markdown-body p, .markdown-body li { color:#303b45; }
+.markdown-body blockquote { margin:1.5rem 0; padding:1rem 1.2rem; border-left:3px solid var(--line); background:var(--surface); color:var(--muted); }
+.markdown-body pre { overflow:auto; padding:1rem 1.1rem; border:1px solid var(--line); border-radius:12px; background:var(--surface); line-height:1.55; }
+.markdown-body code:not(pre code) { padding:.12rem .35rem; border-radius:5px; background:var(--surface-2); color:#17485e; }
+.markdown-body img { max-width:100%; height:auto; border-radius:12px; border:1px solid var(--line); }
+.admonition { border-left-color:var(--accent) !important; }
+.admonition.caution { border-left-color:var(--warning) !important; }
+.admonition > p:first-child { margin-top:0; font:700 .72rem ui-monospace, monospace; letter-spacing:.12em; color:var(--accent); }
+.admonition.caution > p:first-child { color:var(--warning); }
+.flow-diagram { border-color:rgba(19,121,166,.3) !important; background:linear-gradient(135deg, rgba(19,121,166,.055), transparent), var(--surface) !important; }
+.evidence-list { max-width:1000px; margin-top:3rem; }
+.evidence-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:1rem; }
+.evidence-item { margin:0; }
+.evidence-item img, .evidence-placeholder { width:100%; aspect-ratio:16/10; object-fit:cover; border:1px solid var(--line); border-radius:12px; }
+.evidence-placeholder { display:grid; place-items:center; background:repeating-linear-gradient(135deg, var(--surface), var(--surface) 12px, var(--surface-2) 12px, var(--surface-2) 24px); color:var(--muted); font:.72rem ui-monospace, monospace; letter-spacing:.12em; }
+.evidence-item figcaption { margin-top:.55rem; color:var(--muted); font-size:.88rem; }
+@media (max-width:760px) {
+  :root { --header-h:68px; --timeline-dot-size:15px; --timeline-x:25px; }
+  .site-grid { grid-template-columns:52px minmax(0,1fr); }
+  .timeline-items { padding-right:10px; }
+  .timeline-label { display:none; }
+  .intro-panel, .writeup-section { padding-left:20px; padding-right:18px; }
+  .site-kicker { display:none; }
+  .site-current { font-size:.82rem; }
+  .case-header h2 { font-size:clamp(2.6rem, 17vw, 5rem); }
+}
+@media (max-height:700px) {
+  :root { --timeline-dot-size:12px; --timeline-pad-y:1.5%; --timeline-rail-y:5.909%; }
+  .timeline-label { display:none; }
+}
+@media (prefers-reduced-motion:reduce) {
+  html { scroll-behavior:auto; }
+  *, *::before, *::after { animation:none !important; transition:none !important; }
+}
+</style></head><body>
+<header class="site-header"><div><p class="site-kicker">DIVER OSINT CTF 2026</p><p class="site-current" id="current-title">01 — CONTAINER</p></div><div class="site-counter"><span id="current-index">01</span><span>/</span><span>11</span></div></header>
+<div class="site-grid" style="--item-count:11"><aside class="timeline"><div class="timeline-rail"><span class="timeline-progress" id="timeline-progress"></span></div><nav class="timeline-items"><a class="timeline-item is-active" href="#container" data-index="0"><span class="timeline-dot"></span><span class="timeline-label">container</span></a><a class="timeline-item " href="#owner" data-index="1"><span class="timeline-dot"></span><span class="timeline-label">owner</span></a><a class="timeline-item " href="#read-qr" data-index="2"><span class="timeline-dot"></span><span class="timeline-label">read_qr</span></a><a class="timeline-item " href="#arcade" data-index="3"><span class="timeline-dot"></span><span class="timeline-label">arcade</span></a><a class="timeline-item " href="#excited" data-index="4"><span class="timeline-dot"></span><span class="timeline-label">excited</span></a><a class="timeline-item " href="#shopping1" data-index="5"><span class="timeline-dot"></span><span class="timeline-label">shopping1</span></a><a class="timeline-item " href="#shopping2" data-index="6"><span class="timeline-dot"></span><span class="timeline-label">shopping2</span></a><a class="timeline-item " href="#arctic" data-index="7"><span class="timeline-dot"></span><span class="timeline-label">arctic</span></a><a class="timeline-item " href="#buyout" data-index="8"><span class="timeline-dot"></span><span class="timeline-label">buyout</span></a><a class="timeline-item " href="#paint" data-index="9"><span class="timeline-dot"></span><span class="timeline-label">paint</span></a><a class="timeline-item " href="#link" data-index="10"><span class="timeline-dot"></span><span class="timeline-label">link</span></a></nav></aside><main class="writeups"><section class="intro-panel"><p class="eyebrow">CASE ARCHIVE</p><h1>DIVER OSINT CTF 2026<br>Write-ups</h1><p>11問の調査過程と、回答に至った根拠を記録しています。</p></section><article class="writeup-section" id="container" data-title="CONTAINER" data-number="01">
+<header class="case-header"><div class="case-meta"><span>INTRODUCTION</span><span>100 PTS</span><span>2026.07.25 12:38 JST</span></div><p class="case-number">CASE FILE 01</p><h2>container</h2><div class="answer-box"><span>FLAG</span><code>Diver26{9974565}</code></div></header>
+<div class="markdown-body"><h3 id="課題">課題</h3>
+<p>この黄色いコンテナを最近まで運んでいた船のIMO番号を答えよ。<br />
+例えば、IMO番号が1234567だった場合、Flagは <code>Diver26{1234567}</code>
+となる。</p>
+<blockquote>
+<p>Answer the IMO number of the ship that was transporting this yellow
+container until recently.<br />
+For example, if the IMO number were 1234567, the flag should be
+<code>Diver26{1234567}</code>.</p>
+</blockquote>
+<h3 id="flag">Flag</h3>
+<pre class="text"><code>Diver26{9974565}</code></pre>
+<h3 id="正解日時">正解日時</h3>
+<p>2026年7月25日 12:38</p>
+<h3 id="解法">解法</h3>
+<ol type="1">
+<li><p>写真に写っているコンテナ番号を読み取った。会話では、次の2本の番号を手掛かりとして調査している。</p>
+<pre class="text"><code>MSMU1452969
+TWCU2161670</code></pre>
+<p><code>MSMU1452969</code>は画像が荒く、一部の数字を読み違えている可能性があった。一方、<code>TWCU2161670</code>も同じ港に写っていたため、両方を検索材料にした。</p></li>
+<li><p>コンテナ番号の先頭4文字は、コンテナの所有者・運用者を示す所有者コードであり、それだけでは直前に積載していた船舶までは分からない。そこで、MSCの公式コンテナ追跡ページで番号を照会した。</p>
+<pre class="text"><code>https://www.msc.com/ja/track-a-shipment</code></pre></li>
+<li><p>追跡結果から、次の船名・航海番号を確認した。</p>
+<pre class="text"><code>MSC BENIN IP622R</code></pre>
+<p>このうち、<code>MSC BENIN</code>が船名、<code>IP622R</code>が航海番号と判断した。</p></li>
+<li><p>船名<code>MSC BENIN</code>を船舶データベースや検索エンジンで照合し、IMO番号が<code>9974565</code>であることを確認した。</p></li>
+<li><p>IMO番号を指定形式に入れて提出した。</p>
+<pre class="text"><code>Diver26{9974565}</code></pre></li>
+</ol>
+</div></article><article class="writeup-section" id="owner" data-title="OWNER" data-number="02">
+<header class="case-header"><div class="case-meta"><span>INTRODUCTION</span><span>100 PTS</span><span>2026.07.25 12:43 JST</span></div><p class="case-number">CASE FILE 02</p><h2>owner</h2><div class="answer-box"><span>FLAG</span><code>Diver26{Australia}</code></div></header>
+<div class="markdown-body"><h3 id="課題">課題</h3>
+<p>この車両を保有している国家を英語で答えよ。<br />
+例えば日本の場合、Flagは <code>Diver26{Japan}</code> となる。</p>
+<blockquote>
+<p>Answer the country which owns this vehicle in English.<br />
+For example, if it is Japan, the flag should be
+<code>Diver26{Japan}</code>.</p>
+</blockquote>
+<h3 id="flag">Flag</h3>
+<pre class="text"><code>Diver26{Australia}</code></pre>
+<h3 id="正解日時">正解日時</h3>
+<p>2026年7月25日 12:43</p>
+<h3 id="解法-1">解法</h3>
+<ol type="1">
+<li><p>車両のナンバープレートに、日本の外交団用ナンバーで使用される「外」の文字があることを確認した。</p></li>
+<li><p>外交団用ナンバーでは、数字部分の一部が国・機関を識別するコードとして用いられる。画像から読み取れる国コードは<code>04</code>だった。</p></li>
+<li><p>国別コードの対応表で<code>04</code>を確認すると、オーストラリアに割り当てられていた。</p></li>
+<li><p>国名を英語で指定形式に入れて提出した。</p>
+<pre class="text"><code>Diver26{Australia}</code></pre></li>
+</ol>
+</div></article><article class="writeup-section" id="read-qr" data-title="READ_QR" data-number="03">
+<header class="case-header"><div class="case-meta"><span>INTRODUCTION</span><span>100 PTS</span><span>2026.07.25 12:59 JST</span></div><p class="case-number">CASE FILE 03</p><h2>read_qr</h2><div class="answer-box"><span>FLAG</span><code>Diver26{https://qr.intro26.workers.dev/q/y0u_r34d_7h3_qr_wi7h0u7_4cc3ss}</code></div></header>
+<div class="markdown-body"><h3 id="課題">課題</h3>
+<p>このQRコードには何というURLが記録されているのだろうか。<br />
+例えば <code>https://x.com/DIVER_OSINT_CTF</code>
+というURLが記録されていた場合、Flagは
+<code>Diver26{https://x.com/DIVER_OSINT_CTF}</code> となる。</p>
+<blockquote>
+<p>What URL is stored in this QR code?<br />
+If it is <code>https://x.com/DIVER_OSINT_CTF</code>, the flag should be
+<code>Diver26{https://x.com/DIVER_OSINT_CTF}</code>.</p>
+</blockquote>
+<h3 id="flag">Flag</h3>
+<pre class="text"><code>Diver26{https://qr.intro26.workers.dev/q/y0u_r34d_7h3_qr_wi7h0u7_4cc3ss}</code></pre>
+<h3 id="正解日時">正解日時</h3>
+<p>2026年7月25日 12:59</p>
+<h3 id="解法-2">解法</h3>
+<ol type="1">
+<li><p>問題画像のQRコードを、iPhoneのカメラで読み取った。</p></li>
+<li><p>カメラに表示されたURLは開かず、そのまま文字列としてコピーした。したがって、リダイレクト先ではなく、QRコード内に直接記録されているURLを取得している。</p></li>
+<li><p>読み取れたURLは次のとおりだった。</p>
+<pre class="text"><code>https://qr.intro26.workers.dev/q/y0u_r34d_7h3_qr_wi7h0u7_4cc3ss</code></pre></li>
+<li><p>URL全体を指定形式に入れて提出した。</p>
+<pre class="text"><code>Diver26{https://qr.intro26.workers.dev/q/y0u_r34d_7h3_qr_wi7h0u7_4cc3ss}</code></pre></li>
+</ol>
+<h4 id="補足">補足</h4>
+<p>リンク先へアクセスせず、iPhoneのカメラが認識したURLをコピーしただけなので、アクセスによる影響を避けながら格納文字列を確認できた。</p>
+</div></article><article class="writeup-section" id="arcade" data-title="ARCADE" data-number="04">
+<header class="case-header"><div class="case-meta"><span>INTRODUCTION</span><span>100 PTS</span><span>2026.07.25 13:37 JST</span></div><p class="case-number">CASE FILE 04</p><h2>arcade</h2><div class="answer-box"><span>ANSWER TYPE</span><code>地図上で回答</code></div></header>
+<div class="markdown-body"><h3 id="課題">課題</h3>
+<p>この写真の撮影地はどこか。地図上で示せ。</p>
+<blockquote>
+<p>Where was this photo taken? Indicate its location on a map.</p>
+</blockquote>
+<h3 id="flag">Flag</h3>
+<p>地図上で回答（Flag文字列なし）</p>
+<h3 id="正解日時">正解日時</h3>
+<p>2026年7月25日 13:37</p>
+<h3 id="解法-3">解法</h3>
+<ol type="1">
+<li><p>写真内のアーケード筐体を確認した。中心となる筐体は「ひみつのアイプリ」で、隣にはポケモン系アーケードゲームの筐体が置かれていた。</p></li>
+<li><p>画像内の筐体付近に掲示されたポップが<strong>繁体字</strong>で書かれていたため、撮影地を台湾と判断した。</p></li>
+<li><p>「ひみつのアイプリ」と、隣に写るポケモン筐体について、それぞれ公式の設置店舗一覧を確認した。</p></li>
+<li><p>両方の公式リストを突き合わせ、同一店舗内に双方の筐体が置かれている候補店を抽出した。</p></li>
+<li><p>候補店のGoogle
+Maps上の写真やSNS上の店内画像を確認し、次の特徴を問題画像と比較した。</p>
+<ul>
+<li>床の模様・色</li>
+<li>2台の筐体の並び方</li>
+<li>周辺のゲーム機</li>
+<li>壁や柱などの内装</li>
+</ul></li>
+<li><p>両方の筐体が設置されていても、床の模様が問題画像と異なる店舗は除外した。比較の結果、撮影場所は<strong>遠百信義A13内のFUNBOX</strong>と判断した。</p></li>
+<li><p>地図上では次の地点を回答した。</p>
+<ul>
+<li><strong>施設名:</strong> 遠百信義A13</li>
+<li><strong>店舗:</strong> FUNBOX</li>
+<li><strong>住所:</strong> 台北市信義区松仁路58号</li>
+<li><strong>緯度:</strong> <code>25.036751</code></li>
+<li><strong>経度:</strong> <code>121.567955</code></li>
+</ul></li>
+</ol>
+</div></article><article class="writeup-section" id="excited" data-title="EXCITED" data-number="05">
+<header class="case-header"><div class="case-meta"><span>INTRODUCTION</span><span>100 PTS</span><span>2026.07.25 14:49 JST</span></div><p class="case-number">CASE FILE 05</p><h2>excited</h2><div class="answer-box"><span>ANSWER TYPE</span><code>地図上で回答</code></div></header>
+<div class="markdown-body"><h3 id="課題">課題</h3>
+<p>動画：<a
+href="https://www.youtube.com/shorts/PN3b2e3iJdo">https://www.youtube.com/shorts/PN3b2e3iJdo</a></p>
+<p>この動画で「興奮している」と語っている男性が立っている場所を示せ。<br />
+座標はGoogle Mapsの衛星画像表示に準拠する。</p>
+<blockquote>
+<p>Video: <a
+href="https://www.youtube.com/shorts/PN3b2e3iJdo">https://www.youtube.com/shorts/PN3b2e3iJdo</a></p>
+<p>Indicate the location where the man who says "I'm excited" in this
+video is standing.<br />
+The coordinates are based on the satellite imagery displayed on Google
+Maps.</p>
+</blockquote>
+<h3 id="flag">Flag</h3>
+<p>地図上で回答（Flag文字列なし）</p>
+<h3 id="正解日時">正解日時</h3>
+<p>2026年7月25日 14:49</p>
+<h3 id="解法-4">解法</h3>
+<ol type="1">
+<li><p>問題に指定されたYouTube
+Shortsだけでは周辺状況が限られていたため、同じ場面を含む長い動画を探した。</p>
+<pre class="text"><code>https://www.youtube.com/watch?v=w5PnoRN0l3E</code></pre></li>
+<li><p>動画の背景から、ダラスのスタジアム周辺を中心に調査した。特に次の構造物を手掛かりにした。</p>
+<ul>
+<li>赤レンガ状の柱</li>
+<li>柱の近くにある低い塀</li>
+<li>道路を封鎖するための展開式または移動式の柵</li>
+<li>道幅</li>
+<li>報道関係者用と思われるテントや規制区画</li>
+<li>柱の基部・脚部の形状</li>
+</ul></li>
+<li><p>赤レンガの柱は建物本体の一部ではなく、独立した門柱または外構設備である可能性が高いと判断した。さらに、道路を封鎖するための展開式または移動式の柵が設置されていることから、最終的にこの場所は<strong>駐車場の出入口</strong>だと判断した。そこで、スタジアム敷地の駐車場出入口、門柱、外周壁を重点的に比較した。</p></li>
+<li><p>Google
+Mapsの衛星画像とストリートビューを使い、柱、低い塀、道路、封鎖設備の位置関係が一致する場所を探した。</p></li>
+<li><p>インタビュー地点は柱の近くにあるが、その場所自体にはストリートビューで直接入れなかった。そのため、周辺道路から見える構造物と衛星画像上の配置を組み合わせ、男性が立っていた地点を推定して地図上で回答した。</p></li>
+<li><p>回答地点は、おおむね次の座標付近だった。</p>
+<pre class="text"><code>32°44&#39;53.4&quot;N 97°05&#39;10.0&quot;W</code></pre></li>
+</ol>
+<h4 id="確度">確度</h4>
+<p>動画の拡張、構造物の比較、ストリートビューが直接届かない場所を衛星画像で補った過程は確認できる。回答地点は<code>32°44'53.4"N 97°05'10.0"W</code>付近として記録されている。</p>
+</div></article><article class="writeup-section" id="shopping1" data-title="SHOPPING1" data-number="06">
+<header class="case-header"><div class="case-meta"><span>EASY</span><span>100 PTS</span><span>2026.07.25 14:57 JST</span></div><p class="case-number">CASE FILE 06</p><h2>shopping1</h2><div class="answer-box"><span>FLAG</span><code>Diver26{smpri194-beep}</code></div></header>
+<div class="markdown-body"><h3 id="課題">課題</h3>
+<p>あるECサイトを利用したユーザーから、「このサイトで登録したクレジットカードの情報が漏洩しているようだ」という通報が複数件届いた。<br />
+調査したところ、このサイトのページの一部が改竄されているようだ。</p>
+<p>配信元として悪用されているライブラリのソースコードを公開しているGitHubアカウント名を特定せよ。<br />
+例えば、アカウント名が <code>example</code> であった場合、Flagは
+<code>Diver26{example}</code> となる。</p>
+<p>対象サイト：<a
+href="https://shop.attic-findings.com/">https://shop.attic-findings.com/</a></p>
+<blockquote>
+<p>We have received multiple reports from users of an e-commerce site,
+claiming that the credit card information they registered on the site
+appears to have been leaked.<br />
+Upon investigation, it turned out that part of the site's pages had been
+tampered with.</p>
+<p>Identify the name of the GitHub account publishing the source code of
+the library being abused as the distribution source.<br />
+For example, if the account name is <code>example</code>, the flag
+should be <code>Diver26{example}</code>.</p>
+<p>Target site: <a
+href="https://shop.attic-findings.com/">https://shop.attic-findings.com/</a></p>
+</blockquote>
+<h3 id="flag">Flag</h3>
+<pre class="text"><code>Diver26{smpri194-beep}</code></pre>
+<h3 id="正解日時">正解日時</h3>
+<p>2026年7月25日 14:57</p>
+<h3 id="解法-5">解法</h3>
+<ol type="1">
+<li><p>対象サイトをブラウザで確認し、ページのソースコードや開発者ツールから、サイト本来のものではない外部JavaScript・ライブラリの読込み先を調べた。</p>
+<pre class="text"><code>https://shop.attic-findings.com/</code></pre></li>
+<li><p>読み込まれていた外部ライブラリの<strong>配信ドメイン</strong>へアクセスしたところ、そのページ内にGitHubへのリンクが掲載されていた。</p></li>
+<li><p>そのGitHubリンクをたどると、GitHub
+Gist上のコードに行き着いた。Gistの通常画面だけでなく、リビジョン履歴も確認した。調査対象となったGistは次のものだった。</p>
+<pre class="text"><code>https://gist.github.com/smpri194-beep/d3caac338832b3933e04e7dee256e7b9/revisions</code></pre></li>
+<li><p>URLおよびGistの所有者表示から、コードを公開しているGitHubアカウント名が<code>smpri194-beep</code>であることを確認した。</p></li>
+<li><p>指定形式に入れて提出した。</p>
+<pre class="text"><code>Diver26{smpri194-beep}</code></pre></li>
+</ol>
+<h4 id="調査上の補足">調査上の補足</h4>
+<ul>
+<li>Gitがインストールされておらず、PowerShell、<code>winget</code>、管理者権限も利用できなかったため、ローカルへcloneせずブラウザ上のGistリビジョン画面を使った。</li>
+</ul>
+</div></article><article class="writeup-section" id="shopping2" data-title="SHOPPING2" data-number="07">
+<header class="case-header"><div class="case-meta"><span>MEDIUM</span><span>275 PTS</span><span>2026.07.25 15:57 JST</span></div><p class="case-number">CASE FILE 07</p><h2>shopping2</h2><div class="answer-box"><span>FLAG</span><code>Diver26{plain-cherry-ca06.smpri194.workers.dev}</code></div></header>
+<div class="markdown-body"><h3 id="課題">課題</h3>
+<p><code>shopping1</code>で特定した攻撃者は別のキャンペーンも並行運用しているらしい。並行キャンペーンサイトのFQDNを特定せよ。<br />
+例えば、FQDNが <code>campaign.example.com</code> の場合、Flagは
+<code>Diver26{campaign.example.com}</code> となる。</p>
+<blockquote>
+<p>The attacker identified in <code>shopping1</code> appears to be
+running another campaign in parallel. Identify the FQDN of the parallel
+campaign site.<br />
+For example, if the FQDN is <code>campaign.example.com</code>, the flag
+should be <code>Diver26{campaign.example.com}</code>.</p>
+</blockquote>
+<h3 id="flag">Flag</h3>
+<pre class="text"><code>Diver26{plain-cherry-ca06.smpri194.workers.dev}</code></pre>
+<h3 id="正解日時">正解日時</h3>
+<p>2026年7月25日 15:57</p>
+<h3 id="解法-6">解法</h3>
+<ol type="1">
+<li><p><code>shopping1</code>で特定したGitHubアカウント<code>smpri194-beep</code>を起点に、同じ運用者が使用している別のインフラを探した。</p></li>
+<li><p><code>shopping2</code>の並行キャンペーンを探すため、GitHubのプロフィール、Gist、リビジョン、コミット情報を追加で確認した。この過程で、メールアドレスとして次の値も見つかった。</p>
+<pre class="text"><code>smpri194@gmail.com</code></pre></li>
+<li><p>このメールアドレスをそのまま検索したが、有効な検索結果は得られなかった。そのため、アカウント名の一部である<code>smpri194</code>と、Web配信基盤で使われやすいドメインを組み合わせて検索した。</p></li>
+<li><p>検索結果から、次のCloudflare Workers上のサイトを発見した。</p>
+<pre class="text"><code>https://plain-cherry-ca06.smpri194.workers.dev/</code></pre></li>
+<li><p>FQDN内に<code>smpri194</code>が含まれていたため、<code>shopping1</code>で確認したGitHubアカウントと同一運営者が使用している可能性が高いと判断した。ただし、この時点では技術的な同一性を完全に裏付けたわけではなく、運営者名義の一致を根拠に候補として扱った。</p></li>
+<li><p>FQDN部分を取り出すと、次の値になる。</p>
+<pre class="text"><code>plain-cherry-ca06.smpri194.workers.dev</code></pre></li>
+<li><p>同一運営者の並行キャンペーンサイトだろうと考えてsubmitしたところ、正解となった。</p>
+<pre class="text"><code>Diver26{plain-cherry-ca06.smpri194.workers.dev}</code></pre></li>
+</ol>
+<h4 id="調査上の補足">調査上の補足</h4>
+<p>Cloudflare Workersの既定ドメインは、一般に次のような構造になる。</p>
+<pre class="text"><code>&lt;Worker名&gt;.&lt;アカウント側サブドメイン&gt;.workers.dev</code></pre>
+<p>発見したFQDNには<code>smpri194</code>が含まれており、<code>shopping1</code>で確認したGitHubアカウントとの関連を疑う手掛かりになった。</p>
+</div></article><article class="writeup-section" id="arctic" data-title="ARCTIC" data-number="08">
+<header class="case-header"><div class="case-meta"><span>MEDIUM</span><span>277 PTS</span><span>2026.07.25 16:54 JST</span></div><p class="case-number">CASE FILE 08</p><h2>arctic</h2><div class="answer-box"><span>FLAG</span><code>Diver26{U51909DL2002PTC114202}</code></div></header>
+<div class="markdown-body"><h3 id="課題">課題</h3>
+<p>2025年、インドにて「Westarctica」の大使を名乗り、詐欺を働いていた人物が逮捕された。</p>
+<p>以下のニュースに添付されている同国の偽造外交官ナンバープレートは、彼が経営に携わる特定の法人名義で登録されていた。<br />
+この法人の21桁からなる企業識別番号（CIN）を答えよ。</p>
+<p><a
+href="https://www.abc.net.au/news/2025-07-25/man-arrested-for-running-fake-embassy-in-india/105571606">https://www.abc.net.au/news/2025-07-25/man-arrested-for-running-fake-embassy-in-india/105571606</a></p>
+<p>例えば、CINが <code>123456789ABCDEFG</code> であれば、Flagは
+<code>Diver26{123456789ABCDEFG}</code> となる。</p>
+<blockquote>
+<p>In 2025, a person posing as an ambassador for "Westarctica" was
+arrested in India for committing fraud.</p>
+<p>The fake diplomatic license plate of the micronation, shown in the
+photo attached to the news article below, was registered under a
+specific corporation that this individual was involved in
+managing.<br />
+Answer the 21-digit Corporate Identification Number (CIN) for this
+company.</p>
+<p><a
+href="https://www.abc.net.au/news/2025-07-25/man-arrested-for-running-fake-embassy-in-india/105571606">https://www.abc.net.au/news/2025-07-25/man-arrested-for-running-fake-embassy-in-india/105571606</a></p>
+<p>For example, if the CIN is <code>123456789ABCDEFG</code>, the flag
+should be <code>Diver26{123456789ABCDEFG}</code>.</p>
+</blockquote>
+<h3 id="flag">Flag</h3>
+<pre class="text"><code>Diver26{U51909DL2002PTC114202}</code></pre>
+<h3 id="正解日時">正解日時</h3>
+<p>2026年7月25日 16:54</p>
+<h3 id="解法-7">解法</h3>
+<ol type="1">
+<li><p>問題文で指定されたABC Newsの記事を開き、掲載画像を確認した。</p>
+<pre class="text"><code>https://www.abc.net.au/news/2025-07-25/man-arrested-for-running-fake-embassy-in-india/105571606</code></pre></li>
+<li><p>Westarcticaの偽造外交官プレートが付けられた車両の画像を拡大すると、その下にインドの通常ナンバープレートが写っていた。</p>
+<pre class="text"><code>DL4CR8559</code></pre></li>
+<li><p>このナンバーを、インドの車両登録情報を照会できるサイトで検索した。照会に使用したサイトの正確な名称とURLは当時の記録から復元できていないため、ここでは特定しない。</p></li>
+<li><p>照会結果から、車両の登録名義が次の法人であることを確認した。</p>
+<pre class="text"><code>INDIRA BUSINESS (INDIA) PRIVATE LIMITED</code></pre></li>
+<li><p>ABC
+Newsの記事では、偽の大使館を運営していた人物が<code>Harshvardhan Jain</code>であることが記載されていた。車両照会で得た登録法人について、同人が経営に関与した法人として照合した。</p></li>
+<li><p>法人名をそのままGoogle検索し、インド企業情報サイトの会社ページへ到達した。確認に使用できるページは次のとおり。</p>
+<pre class="text"><code>https://www.zaubacorp.com/INDIRA-BUSINESS-INDIA-PRIVATE-LIMITED-U51909DL2002PTC114202</code></pre>
+<pre class="text"><code>https://www.indiafilings.com/search/indira-business-india-private-limited-cin-U51909DL2002PTC114202</code></pre></li>
+<li><p>会社情報から、対象法人の基本情報を確認した。</p>
+<ul>
+<li><strong>法人名:</strong>
+<code>INDIRA BUSINESS (INDIA) PRIVATE LIMITED</code></li>
+<li><strong>CIN:</strong> <code>U51909DL2002PTC114202</code></li>
+<li><strong>設立日:</strong> 2002年2月13日</li>
+<li><strong>登録地:</strong> Delhi</li>
+<li><strong>登録住所:</strong>
+<code>H-10 SHIVAJI PARK, PUNJABI BAGH, NEW DELHI, DELHI 110026</code></li>
+<li><strong>状態:</strong> <code>Strike Off</code></li>
+</ul></li>
+<li><p>問題で求められている21桁のCINは次の値だった。</p>
+<pre class="text"><code>U51909DL2002PTC114202</code></pre></li>
+<li><p>指定形式に入れて提出した。</p>
+<pre class="text"><code>Diver26{U51909DL2002PTC114202}</code></pre></li>
+</ol>
+</div></article><article class="writeup-section" id="buyout" data-title="BUYOUT" data-number="09">
+<header class="case-header"><div class="case-meta"><span>MEDIUM</span><span>320 PTS</span><span>2026.07.26 00:09 JST</span></div><p class="case-number">CASE FILE 09</p><h2>buyout</h2><div class="answer-box"><span>FLAG</span><code>Diver26{Gianpiero's Bed and Breakfast}</code></div></header>
+<div class="markdown-body"><h3 id="課題">課題</h3>
+<p>2024年4月、ザンビアにて大規模な詐欺拠点が摘発された。<br />
+高級住宅地に立地するこの拠点は、2026年現在ではホテルとして営業しているようだ。</p>
+<p>このホテルの屋号を答えよ。<br />
+例えば、屋号が <code>Diver Premiere Hotel</code> であったとき、Flagは
+<code>Diver26{Diver Premiere Hotel}</code> となる。</p>
+<blockquote>
+<p>In April 2024, a large-scale fraud operation was raided in Zambia.
+Located in an upscale residential area, this former base appears to be
+operating as a hotel as of 2026.</p>
+<p>Answer the name of this hotel.<br />
+For example, if the name of the hotel is
+<code>Diver Premiere Hotel</code>, the flag should be
+<code>Diver26{Diver Premiere Hotel}</code>.</p>
+</blockquote>
+<h3 id="flag">Flag</h3>
+<pre class="text"><code>Diver26{Gianpiero&#39;s Bed and Breakfast}</code></pre>
+<h3 id="正解日時">正解日時</h3>
+<p>2026年7月26日 0:09</p>
+<h3 id="解法-8">解法</h3>
+<ol type="1">
+<li><p>2024年4月のザンビアにおける詐欺拠点摘発を扱った報道を調べ、対象組織として次の法人名を確認した。</p>
+<pre class="text"><code>Golden Top Support Services Limited</code></pre>
+<p>この会社名はインドの<code>arctic</code>課題ではなく、ザンビアの<code>buyout</code>課題に関連する情報だった。</p></li>
+<li><p>報道には、拠点がルサカの<code>Kasangula Road</code>沿いにあることが書かれていた。地区名は資料によって<code>Kalundu</code>または<code>Roma</code>と表記されていたため、Google
+Mapsでその道路周辺を確認した。</p></li>
+<li><p>Google
+Maps上で<code>Kasangula Road</code>沿いにホテルとして表示される施設が2件見つかったため、両方を候補として順にsubmitした。しかし、どちらも不正解だった。</p></li>
+<li><p>地図上のホテル名だけを追う方法では特定できなかったため、報道に掲載されていた<strong>拠点となった宿の外観写真</strong>を使って画像検索した。</p></li>
+<li><p>画像検索結果には、同じ建物を掲載した予約ページが含まれていた。その予約ページから、現在の宿泊施設名が次の屋号であることを確認した。</p>
+<pre class="text"><code>Gianpiero&#39;s Bed and Breakfast</code></pre></li>
+<li><p>指定形式に入れて提出した。</p>
+<pre class="text"><code>Diver26{Gianpiero&#39;s Bed and Breakfast}</code></pre></li>
+</ol>
+</div></article><article class="writeup-section" id="paint" data-title="PAINT" data-number="10">
+<header class="case-header"><div class="case-meta"><span>EASY</span><span>400 PTS</span><span>2026.07.26 00:29 JST</span></div><p class="case-number">CASE FILE 10</p><h2>paint</h2><div class="answer-box"><span>FLAG</span><code>Diver26{James Kamande_The Maiden}</code></div></header>
+<div class="markdown-body"><h3 id="課題">課題</h3>
+<p>対象サイト：<a
+href="https://artexpress.co.ke/product/the-lady-at-the-hotel/">https://artexpress.co.ke/product/the-lady-at-the-hotel/</a></p>
+<p>このサイトで「The lady at the
+hotel」と称されている絵画は、反転された同じ構図のものが別の題名で紹介されていることが確認されている。</p>
+<p>この絵画の**作者（英語表記）**と、**反転された画像で紹介されている題名（英語表記）**をアンダーバー（<code>_</code>）で区切って答えよ。</p>
+<p>例えば、Leonardo da Vinciの「Adoration of the
+Magi」が答えであるとき、Flagは
+<code>Diver26{Leonardo da Vinci_Adoration of the Magi}</code>
+となる。</p>
+<blockquote>
+<p>It has been confirmed that the painting referred to as "The lady at
+the hotel" on this site is also presented under a different title with
+the same composition but in a reversed orientation.</p>
+<p>Answer the artist's name in English and the title used for the
+reversed image in English, separated by an underscore
+(<code>_</code>).</p>
+<p>For example, if the answer were "Adoration of the Magi" by Leonardo
+da Vinci, the flag should be
+<code>Diver26{Leonardo da Vinci_Adoration of the Magi}</code>.</p>
+</blockquote>
+<h3 id="flag">Flag</h3>
+<pre class="text"><code>Diver26{James Kamande_The Maiden}</code></pre>
+<h3 id="正解日時">正解日時</h3>
+<p>2026年7月26日 0:29</p>
+<h3 id="解法-9">解法</h3>
+<ol type="1">
+<li><p>ArtExpressの商品ページに掲載された「The lady at the
+hotel」の絵をスクリーンショットにした。</p>
+<pre class="text"><code>https://artexpress.co.ke/product/the-lady-at-the-hotel/</code></pre></li>
+<li><p>そのスクリーンショットを使って画像検索したところ、同じ絵を撮影したInstagram投稿が検索結果に現れた。</p></li>
+<li><p>そのInstagram投稿では、絵が飾られているギャラリーのアカウントがタグ付けされていた。タグからギャラリーのInstagramアカウントへ移動した。</p></li>
+<li><p>ギャラリーの過去投稿画像を順に確認していると、元の商品画像と同じ構図を<strong>左右反転した絵</strong>を紹介している投稿が見つかった。</p></li>
+<li><p>その投稿から、作者名と反転画像で使用されている題名を確認した。</p>
+<ul>
+<li><strong>作者:</strong> <code>James Kamande</code></li>
+<li><strong>反転画像での題名:</strong> <code>The Maiden</code></li>
+</ul></li>
+<li><p>問題文の指定どおり、作者名と題名をアンダーバーで連結した。</p>
+<pre class="text"><code>James Kamande_The Maiden</code></pre></li>
+<li><p>指定形式に入れて提出した。</p>
+<pre class="text"><code>Diver26{James Kamande_The Maiden}</code></pre></li>
+</ol>
+</div></article><article class="writeup-section" id="link" data-title="LINK" data-number="11">
+<header class="case-header"><div class="case-meta"><span>MEDIUM</span><span>493 PTS</span><span>2026.07.26 08:38 JST</span></div><p class="case-number">CASE FILE 11</p><h2>link</h2><div class="answer-box"><span>FLAG</span><code>Diver26{고척스카이돔_2층-T12구역-E열-18번}</code></div></header>
+<div class="markdown-body"><div class="caution">
+<div class="title">
+<p>Caution</p>
+</div>
+<p>公開版では、対象人物を直接特定できる氏名、LinkedIn
+URL、SNS識別子を伏せています。</p>
+</div>
+<h3 id="課題">課題</h3>
+<p>以下のURLが示す人物が、2023年9月17日に訪れた場所およびその場所で割り当てられた座席番号を調査せよ。</p>
+<p>対象人物のLinkedIn URL：<code>[公開版では非表示]</code></p>
+<p>場所の名称は、<strong>現地語</strong>で記載せよ。<br />
+座席番号は、要素となるすべての文字列をハイフンでつないで示せ。</p>
+<p>例えば、場所が「日本武道館」、座席番号が「1階 南ブロック A列
+7番」だった場合、Flagは <code>Diver26{日本武道館_1-南-A-7}</code>
+となる。</p>
+<blockquote>
+<p>Investigate the location visited on September 17, 2023, by the person
+identified by the supplied LinkedIn URL, along with the seat number
+assigned to them at that location.</p>
+<p>Write the location name in the local language.<br />
+For the seat number, join all of its component strings with hyphens.</p>
+<p>For example, if the location is "Nippon Budokan（日本武道館）" and
+the seat number is "1st Floor, South（南）Block, Row A, Seat 7", the
+flag should be <code>Diver26{日本武道館_1-南-A-7}</code>.</p>
+</blockquote>
+<div class="caution">
+<div class="title">
+<p>Caution</p>
+</div>
+<p>特定の人物および団体に直接連絡を取ることは禁止されている。Flagは公開情報のみから取得可能。<br />
+Write-upを公開する場合、人物の氏名およびLinkedIn
+URLは、テキストと画像の両方で伏せること。</p>
+</div>
+<h3 id="flag">Flag</h3>
+<pre class="text"><code>Diver26{고척스카이돔_2층-T12구역-E열-18번}</code></pre>
+<h3 id="正解日時">正解日時</h3>
+<p>2026年7月26日 8:38</p>
+<h3 id="解法-10">解法</h3>
+<ol type="1">
+<li><p>問題文のLinkedInプロフィールを起点に、対象人物の公開情報を整理した。</p></li>
+<li><p>同名人物との混同を避けるため、LinkedIn上の経歴だけでなく、論文・研究活動なども確認し、氏名表記、所属、活動分野を照合した。</p></li>
+<li><p>氏名や関連する識別情報を使ってSNSアカウントを探索し、現在使用されているInstagramアカウントとして次のプロフィールを確認した。</p>
+<pre class="text"><code>[公開版では非表示]</code></pre></li>
+<li><p>現アカウントには2023年9月の投稿が残っていなかった。一方、次の投稿とユーザーが共有したスクリーンショットから、以前使用していたInstagramアカウントが存在したことを確認した。</p>
+<pre class="text"><code>[公開版では非表示]</code></pre>
+<p>旧ユーザー名として確認されたのは次の表記だった。</p>
+<pre class="text"><code>[旧SNSアカウント名は非表示]</code></pre></li>
+<li><p>乗っ取り告知の内容から、旧アカウントと現アカウントの関係を確認した。</p>
+<ul>
+<li>旧アカウント<code>[旧SNSアカウント名は非表示]</code>のプロフィールには、本来の所有者へ<code>[連絡先アカウントは非表示]</code>に連絡するよう促す文言が表示されていた。</li>
+<li>現アカウント<code>[現SNSアカウント名は非表示]</code>側では、2023年10月24日の投稿として、以前のアカウントが盗まれた旨が説明されていた。</li>
+</ul>
+<p>このため、調査時点の旧プロフィールは第三者に掌握されており、そこから2023年9月の投稿を直接さかのぼることはできないと判断した。</p></li>
+<li><p>旧Instagramから対象日の投稿へ直接到達できなかったため、過去投稿だけにこだわらず、対象人物の<strong>比較的新しい活動情報</strong>から別名義や別SNSを探す方針に切り替えた。</p></li>
+<li><p>新しい投稿や検索結果を確認する中で、対象人物が<strong>大学で講演していること</strong>を発見した。</p></li>
+<li><p>大学側の講演告知または関連投稿を確認すると、対象人物が研究者としてだけでなく、<strong>インフルエンサーとしても活動していること</strong>が紹介されていた。</p></li>
+<li><p>大学側の投稿や関連ページを手掛かりに追加調査し、次の識別情報を確認した。</p>
+<ul>
+<li>氏名の漢字表記</li>
+<li>歌手として活動する際の名義</li>
+<li>インフルエンサーとして使用する活動名</li>
+<li>本人が運営している複数のSNSアカウント</li>
+</ul></li>
+<li><p>判明した漢字氏名、活動名、ユーザー名などを検索キーとして使い、本人が運営しているSNSアカウントを一覧化した。Instagramだけでなく、中国系SNSや動画プラットフォームも対象に含めた。</p></li>
+<li><p>別のSNSを探す過程でWeibo上の検索も試した。検索リクエスト自体はHTTP
+200を返したが、レスポンスには次の内容が含まれていた。</p></li>
+</ol>
+<div class="sourceCode" id="cb5"><pre
+class="sourceCode json"><code class="sourceCode json"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span><span class="dt">&quot;status_msg&quot;</span><span class="fu">:</span><span class="st">&quot;请先登录，再继续搜索吧&quot;</span><span class="fu">,</span><span class="dt">&quot;status_code&quot;</span><span class="fu">:</span><span class="dv">2483</span><span class="fu">}</span></span></code></pre></div>
+<p>「先にログインしてから検索を続けてください」という内容であり、未ログイン状態では検索結果を取得できなかったため、この経路は中断した。</p>
+<ol start="12" type="1">
+<li><p>整理した氏名・活動名・SNS情報を検索材料にGoogle検索を続け、検索結果から、Douyin（抖音）上に韓国旅行とBLACKPINKのコンサートを扱ったVlogがあることを発見した。Vlogを見つけた正確な検索語は記録に残っていない。</p></li>
+<li><p>Vlogのタイトルとして確認できた文字列は次のとおりだった。</p></li>
+</ol>
+<pre class="text"><code>韩国vlog 和我吃吃喝喝过个周末顺便看下blackpink演唱会</code></pre>
+<p>内容は、韓国で週末を過ごし、BLACKPINKのコンサートを観たというものだった。</p>
+<ol start="14" type="1">
+<li><p>Googleの検索結果から、Douyin上の該当投稿へ到達した。</p></li>
+<li><p>PCから検索結果のVlogを開こうとしたが、Douyin側のログイン制限により動画を閲覧できなかった。そこで同じページをスマートフォンから開いたところ、ログインせずにVlogを再生できた。</p></li>
+<li><p>Vlog内にはコンサートのチケットが映っていた。そのフレームを確認することで、対象人物が観客として訪れた会場と、割り当てられた座席番号を直接読み取ることができた。</p></li>
+<li><p>チケットから読み取れた会場名と座席表記は次のとおりだった。</p></li>
+</ol>
+<ul>
+<li><strong>場所:</strong> <code>고척스카이돔</code></li>
+<li><strong>階:</strong> <code>2층</code></li>
+<li><strong>区域:</strong> <code>T12구역</code></li>
+<li><strong>列:</strong> <code>E열</code></li>
+<li><strong>座席:</strong> <code>18번</code></li>
+</ul>
+<ol start="18" type="1">
+<li>問題文の指定どおり、場所名と座席要素をアンダーバーおよびハイフンで連結した。</li>
+</ol>
+<pre class="text"><code>고척스카이돔_2층-T12구역-E열-18번</code></pre>
+<ol start="19" type="1">
+<li>指定形式に入れて提出した。</li>
+</ol>
+<pre class="text"><code>Diver26{고척스카이돔_2층-T12구역-E열-18번}</code></pre>
+</div></article></main></div>
+<script>
+const sections=[...document.querySelectorAll('.writeup-section')],items=[...document.querySelectorAll('.timeline-item')],title=document.getElementById('current-title'),idx=document.getElementById('current-index'),progress=document.getElementById('timeline-progress');
+let activeIndex=-1,updateFrame=0;
+function activate(s){const i=sections.indexOf(s);if(i<0||i===activeIndex)return;activeIndex=i;sections.forEach(x=>x.classList.toggle('is-current',x===s));items.forEach((x,j)=>x.classList.toggle('is-active',j===i));title.textContent=`${s.dataset.number} — ${s.dataset.title}`;idx.textContent=s.dataset.number;progress.style.setProperty('--progress',String(sections.length>1?i/(sections.length-1):0));}
+function updateCurrent(){const headerHeight=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--header-h'))||0;const marker=scrollY+headerHeight+24;let current=sections[0];for(const section of sections){const sectionTop=section.getBoundingClientRect().top+scrollY;if(sectionTop<=marker)current=section;else break;}activate(current);}
+function scheduleUpdate(){if(updateFrame)return;updateFrame=requestAnimationFrame(()=>{updateFrame=0;updateCurrent();});}
+addEventListener('scroll',scheduleUpdate,{passive:true});addEventListener('resize',scheduleUpdate);updateCurrent();items.forEach(a=>a.addEventListener('click',e=>{const t=document.querySelector(a.getAttribute('href'));if(!t)return;e.preventDefault();t.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'})}));
+document.querySelectorAll('.markdown-body blockquote').forEach(q=>{const p=q.querySelector('p');if(!p)return;const v=p.textContent.trim();if(v.startsWith('[!NOTE]')){q.classList.add('admonition','note');p.textContent=v.replace('[!NOTE]','NOTE')}if(v.startsWith('[!CAUTION]')){q.classList.add('admonition','caution');p.textContent=v.replace('[!CAUTION]','CAUTION')}});
+</script></body></html>

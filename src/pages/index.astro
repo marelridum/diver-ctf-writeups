@@ -1,0 +1,134 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import EvidenceList from '../components/EvidenceList.astro';
+
+const entries = (await getCollection('writeups', ({ data }) => data.publish)).sort((a, b) => a.data.order - b.data.order);
+const rendered = await Promise.all(entries.map(async (entry) => ({ entry, ...(await render(entry)) })));
+---
+<BaseLayout>
+  <header class="site-header">
+    <div>
+      <p class="site-kicker">DIVER OSINT CTF 2026</p>
+      <p class="site-current" id="current-title">01 — {entries[0]?.data.title.toUpperCase()}</p>
+    </div>
+    <div class="site-counter" aria-live="polite"><span id="current-index">01</span><span>/</span><span>{String(entries.length).padStart(2, '0')}</span></div>
+  </header>
+
+  <div class="site-grid" style={`--item-count:${entries.length}`}>
+    <aside class="timeline" aria-label="課題一覧">
+      <div class="timeline-rail"><span class="timeline-progress" id="timeline-progress"></span></div>
+      <nav class="timeline-items">
+        {entries.map(({ data }, index) => (
+          <a class:list={['timeline-item', index === 0 && 'is-active']} href={`#${data.slug}`} data-index={index} aria-label={`${data.title}へ移動`} aria-current={index === 0 ? 'step' : undefined}>
+            <span class="timeline-dot"></span>
+            <span class="timeline-label">{data.title}</span>
+          </a>
+        ))}
+      </nav>
+    </aside>
+
+    <main class="writeups" id="main-content">
+      <section class="intro-panel">
+        <p class="eyebrow">CASE ARCHIVE</p>
+        <h1>DIVER OSINT CTF 2026<br />Write-ups</h1>
+        <p>11問の調査過程と、回答に至った根拠を記録しています。</p>
+      </section>
+
+      {rendered.map(({ entry, Content }, index) => {
+        const d = entry.data;
+        return (
+          <article class="writeup-section" id={d.slug} data-title={d.title.toUpperCase()} data-number={String(index + 1).padStart(2, '0')}>
+            <header class="case-header">
+              <div class="case-meta">
+                <span>{d.difficulty.toUpperCase()}</span>
+                <span>{d.points} PTS</span>
+                <span>{d.solvedDisplay}</span>
+              </div>
+              <p class="case-number">CASE FILE {String(index + 1).padStart(2, '0')}</p>
+              <h2>{d.title}</h2>
+              <div class="answer-box">
+                <span>{d.answerType === 'map' ? 'ANSWER TYPE' : 'FLAG'}</span>
+                <code>{d.answer}</code>
+              </div>
+            </header>
+            <div class="markdown-body"><Content /></div>
+            <EvidenceList evidence={d.evidence} />
+          </article>
+        );
+      })}
+    </main>
+  </div>
+
+  <script>
+    const sections = [...document.querySelectorAll('.writeup-section')];
+    const timelineItems = [...document.querySelectorAll('.timeline-item')];
+    const currentTitle = document.getElementById('current-title');
+    const currentIndex = document.getElementById('current-index');
+    const progress = document.getElementById('timeline-progress');
+
+    let activeIndex = -1;
+    let updateFrame = 0;
+
+    function activate(section) {
+      const index = sections.indexOf(section);
+      if (index < 0 || index === activeIndex) return;
+      activeIndex = index;
+      sections.forEach((item) => item.classList.toggle('is-current', item === section));
+      timelineItems.forEach((item, i) => {
+        const active = i === index;
+        item.classList.toggle('is-active', active);
+        if (active) item.setAttribute('aria-current', 'step');
+        else item.removeAttribute('aria-current');
+      });
+      currentTitle.textContent = `${section.dataset.number} — ${section.dataset.title}`;
+      currentIndex.textContent = section.dataset.number;
+      const ratio = sections.length > 1 ? index / (sections.length - 1) : 0;
+      progress.style.setProperty('--progress', String(ratio));
+    }
+
+    function updateCurrent() {
+      const headerHeight = Number.parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--header-h')) || 0;
+      const marker = window.scrollY + headerHeight + 24;
+      let current = sections[0];
+
+      for (const section of sections) {
+        const sectionTop = section.getBoundingClientRect().top + window.scrollY;
+        if (sectionTop <= marker) current = section;
+        else break;
+      }
+
+      activate(current);
+    }
+
+    function scheduleUpdate() {
+      if (updateFrame) return;
+      updateFrame = requestAnimationFrame(() => {
+        updateFrame = 0;
+        updateCurrent();
+      });
+    }
+
+    addEventListener('scroll', scheduleUpdate, { passive: true });
+    addEventListener('resize', scheduleUpdate);
+    updateCurrent();
+
+    timelineItems.forEach((item) => {
+      item.addEventListener('click', (event) => {
+        const target = document.querySelector(item.getAttribute('href'));
+        if (!target) return;
+        event.preventDefault();
+        target.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+      });
+    });
+
+    document.querySelectorAll('.markdown-body blockquote').forEach((quote) => {
+      const first = quote.querySelector('p');
+      if (!first) return;
+      const value = first.textContent?.trim() ?? '';
+      if (value.startsWith('[!NOTE]')) { quote.classList.add('admonition', 'note'); first.textContent = value.replace('[!NOTE]', 'NOTE'); }
+      if (value.startsWith('[!CAUTION]')) { quote.classList.add('admonition', 'caution'); first.textContent = value.replace('[!CAUTION]', 'CAUTION'); }
+    });
+
+  </script>
+</BaseLayout>
