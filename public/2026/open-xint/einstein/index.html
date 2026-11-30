@@ -1,0 +1,88 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#171718"><title>einstein — Open xINT CTF 2026</title><link rel="stylesheet" href="../assets/style.css"></head><body class=""><div class="read-progress" aria-hidden="true"></div><div class="shell"><header class="mast"><a class="brand" href="../index.html"><span class="mark">⌁</span><span>Open xINT / 2026</span></a><div class="mast-right"><span class="signal-state"><i class="pulse"></i>RECORD ONLINE</span><a href="../index.html">INDEX ↗</a></div></header><main><header class="article-header"><div><a class="back" href="../index.html">← ALL RECORDS</a><h1>einstein</h1><div class="article-meta"><span class="status">SOLVED</span><span>300 PT</span><span>GEOINT / ストリートアート</span></div></div><div class="article-number">/08</div></header><div class="reading"><nav class="toc" aria-label="記事の目次"><p class="toc-title">/ CONTENTS</p><a class="" href="#einstein-s1">Challenge</a><a class="" href="#einstein-s3">Investigation</a><a class="sub" href="#einstein-s4">初期分析と着眼点</a><a class="sub" href="#einstein-s5">調査手順</a><a class="sub" href="#einstein-s10">使用した検索クエリ</a><a class="sub" href="#einstein-s11">特定に至った根拠</a><a class="" href="#einstein-s12">Flag</a><a class="" href="#einstein-s13">References</a></nav><article class="prose"><h2 id="einstein-s1">Challenge</h2>
+<p>この写真の撮影場所の背後には、ポストが存在する。そのポストのポスト番号を答えよ。</p>
+<h3 id="einstein-s2">English</h3>
+<p>There is a postbox behind the location where this photo was taken. What is the postbox number?</p>
+<h2 id="einstein-s3">Investigation</h2>
+<h3 id="einstein-s4">初期分析と着眼点</h3>
+<p>問題画像に写っているのは、店舗のシャッター全面に描かれたアート作品である。ノートパソコンのような図形から液体が流れ出し、同心円状の波紋が広がる構図が特徴的だった。</p>
+<p>画像から手掛かりとなる要素を整理した。</p>
+<ul>
+<li>シャッターに描かれた特徴的な壁画そのもの</li>
+<li>左下に記された作者のサインと「2022」の表記</li>
+<li>通りの反対側に見える「大京穴吹不動産」の看板</li>
+<li>問題文の「撮影場所の背後」という位置関係</li>
+</ul>
+<p>画像のEXIFには、撮影場所を直接示すGPS座標は含まれていなかった。また、「2022」は作品に記された年号であり、写真の撮影年とは限らない。</p>
+<p>このため、<strong>壁画の作者から地域を絞り、向かい側の店舗の所在地を使って撮影地点を推定し、近隣のポスト番号を調べる</strong>方針を取った。</p>
+<h3 id="einstein-s5">調査手順</h3>
+<h4 id="einstein-s6">1. 壁画の作者を特定する</h4>
+<p>画像左下のサインと作品の情報から、作者は香川県を拠点に活動するアーティスト <strong>PORTRATOR（ポォートレーター）</strong> と分かった。</p>
+<p>関連する<a href="https://www.instagram.com/reel/Cg085SODBvZ/" rel="noopener noreferrer" target="_blank">Instagramのリール</a>も手掛かりとなり、調査対象を香川県高松市の作品として絞り込んだ。瀬戸内アートコレクティブの<a href="https://www.setocole.com/portrator?lang=ja" rel="noopener noreferrer" target="_blank">アーティスト紹介</a>にも、PORTRATORが香川県在住であることが記載されている。</p>
+<p>ただし、作者の活動地域だけでは、シャッターの正確な住所までは確定できない。そこで、作品の周辺に写る建物や看板に着目した。</p>
+<h4 id="einstein-s7">2. 「大京穴吹不動産」の看板を調べる</h4>
+<p>撮影地点の向かい側に「大京穴吹不動産」の看板が見えることが、重要な位置特定の手掛かりになった。</p>
+<p>高松市にある同社の店舗所在地を調べると、<strong>大京穴吹不動産 高松店は2022年7月7日に移転していた</strong>ことが判明した。同社の<a href="https://www.daikyo-anabuki.co.jp/contents/attention/202207_takamatsu.pdf" rel="noopener noreferrer" target="_blank">公式移転告知（2022年7月4日）</a>による情報である。</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>項目</th>
+<th>所在地</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>移転前</td>
+<td>香川県高松市瓦町1丁目3-12 中央ビル1階</td>
+</tr>
+<tr>
+<td>移転後</td>
+<td>香川県高松市藤塚町1丁目11-22 穴吹工務店本社ビル5階</td>
+</tr>
+</tbody>
+</table></div>
+<p>旧店舗の住所は、<a href="https://system.jio-kensa.co.jp/scripts/search/index.asp?a_id=12&amp;mode=map&amp;p_flag=0&amp;p_id=36&amp;page=3" rel="noopener noreferrer" target="_blank">日本住宅保証検査機構（JIO）の事業者情報</a>にも掲載されている。</p>
+<p>写真の周辺景観については2023年の画像も検討対象になった。壁画にある「2022」の表記と、店舗の移転日、街並みの撮影時期はそれぞれ区別して考える必要がある。移転後も旧店舗の看板が残っていた可能性を踏まえ、<strong>瓦町1丁目3-12の旧店舗周辺</strong>を優先して調べた。</p>
+<h4 id="einstein-s8">3. 旧店舗の近くにあるポストを探す</h4>
+<p>ポストの位置と番号の確認には、郵便ポストの設置情報を収集している<a href="https://www.postmap.org/" rel="noopener noreferrer" target="_blank">ポストマップ</a>を使用した。</p>
+<p>旧店舗の周辺を調べたところ、約24mの位置に<strong>「古馬場町バス停前」</strong>というポストが掲載されていた。</p>
+<ul>
+<li><strong>名称：</strong> 古馬場町バス停前</li>
+<li><strong>所在地：</strong> 香川県高松市古馬場町13-25付近</li>
+<li><strong>形式：</strong> 差出箱13号</li>
+<li><strong>ポスト番号：</strong> <code>300044</code></li>
+<li><strong>掲載ページ：</strong> <a href="https://www.postmap.org/map/18780" rel="noopener noreferrer" target="_blank">https://www.postmap.org/map/18780</a></li>
+</ul>
+<p>ポストマップにはこの地点の写真も投稿されており、<a href="https://www.postmap.org/photo/1010223" rel="noopener noreferrer" target="_blank">2022年3月27日の写真</a>のほか、2023年11月8日の写真も掲載されている。したがって、このポストが壁画の制作年に近い時期から存在していたことも確認できる。</p>
+<h4 id="einstein-s9">4. 問題文の位置関係と照合する</h4>
+<p>旧店舗周辺に絞った理由は、単に高松市内のポストを探すよりも、<strong>「撮影場所の背後」</strong>という問題文の条件を満たす候補を探せるためである。</p>
+<p>作者の活動地域から高松市を特定し、向かいの看板から大京穴吹不動産の旧店舗へ絞り、そこから至近距離にある「古馬場町バス停前」のポストに到達した。</p>
+<p>壁画の年号だけで撮影時期を判断せず、企業の移転履歴と現地周辺のポスト設置情報を組み合わせたことが、今回の調査の中心だった。</p>
+<h3 id="einstein-s10">使用した検索クエリ</h3>
+<p>調査では、作品・店舗移転・ポスト所在地を調べるために、次のような検索を実行した。</p>
+<pre><code class="language-text">PORTRATOR ポォートレーター 高松 シャッター アート Einstein 2022
+大京穴吹不動産 高松店 2022年7月7日 移転 瓦町1-3-12 藤塚町1-11-22
+"古馬場町バス停前" "ﾎﾟｽﾄ番号"
+site:postmap.org/map/18780
+</code></pre>
+<h3 id="einstein-s11">特定に至った根拠</h3>
+<p>今回の調査でつながった情報は、次のとおりである。</p>
+<ol>
+<li>シャッターのサインと関連する作品情報から、作者をPORTRATORと特定した。</li>
+<li>PORTRATORが香川県を拠点に活動していることから、高松市の作品に対象を絞った。</li>
+<li>向かい側に見える大京穴吹不動産の看板を手掛かりに、過去の高松店の所在地を調べた。</li>
+<li>公式発表から2022年7月の移転を把握し、旧店舗所在地の瓦町1丁目3-12に着目した。</li>
+<li>旧店舗から約24mの「古馬場町バス停前」のポストをポストマップで見つけ、記載された番号を採用した。</li>
+</ol>
+<h2 id="einstein-s12">Flag</h2><button class="code-copy" data-copy="300044" type="button">COPY</button>
+<pre><code class="language-text">300044
+</code></pre>
+<h2 id="einstein-s13">References</h2>
+<ol>
+<li><a href="https://www.instagram.com/reel/Cg085SODBvZ/" rel="noopener noreferrer" target="_blank">PORTRATOR関連のInstagramリール</a></li>
+<li><a href="https://www.setocole.com/portrator?lang=ja" rel="noopener noreferrer" target="_blank">瀬戸内アートコレクティブ — PORTRATOR</a></li>
+<li><a href="https://www.daikyo-anabuki.co.jp/contents/attention/202207_takamatsu.pdf" rel="noopener noreferrer" target="_blank">大京穴吹不動産 — 「高松店」移転に関するお知らせ（PDF、2022年7月4日）</a></li>
+<li><a href="https://system.jio-kensa.co.jp/scripts/search/index.asp?a_id=12&amp;mode=map&amp;p_flag=0&amp;p_id=36&amp;page=3" rel="noopener noreferrer" target="_blank">日本住宅保証検査機構 — 事業者検索（大京穴吹不動産 高松店の旧所在地）</a></li>
+<li><a href="https://www.postmap.org/map/18780" rel="noopener noreferrer" target="_blank">ポストマップ — 古馬場町バス停前</a></li>
+<li><a href="https://www.postmap.org/photo/1010223" rel="noopener noreferrer" target="_blank">ポストマップ — 古馬場町バス停前の写真（2022年3月27日）</a></li>
+</ol>
+</article></div><nav class="nextprev" aria-label="前後の記事"><a href="../uran/index.html">← uran</a><a href="../callsign/index.html">callsign →</a></nav></main><footer class="footer"><span>OPEN xINT CTF / 2026</span><span>INFORMATION ARCHIVE &nbsp; — &nbsp; VOL. 02</span></footer></div><script src="../assets/app.js" defer></script></body></html>

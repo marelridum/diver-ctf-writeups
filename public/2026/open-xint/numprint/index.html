@@ -1,0 +1,249 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#171718"><title>numprint — Open xINT CTF 2026</title><link rel="stylesheet" href="../assets/style.css"></head><body class=""><div class="read-progress" aria-hidden="true"></div><div class="shell"><header class="mast"><a class="brand" href="../index.html"><span class="mark">⌁</span><span>Open xINT / 2026</span></a><div class="mast-right"><span class="signal-state"><i class="pulse"></i>RECORD ONLINE</span><a href="../index.html">INDEX ↗</a></div></header><main><header class="article-header"><div><a class="back" href="../index.html">← ALL RECORDS</a><h1>numprint</h1><div class="article-meta"><span class="status">SOLVED</span><span>100 PT</span><span>CYBINT / GitHub</span></div></div><div class="article-number">/03</div></header><div class="reading"><nav class="toc" aria-label="記事の目次"><p class="toc-title">/ CONTENTS</p><a class="" href="#numprint-s1">Challenge</a><a class="" href="#numprint-s3">Investigation</a><a class="sub" href="#numprint-s4">初期分析と着眼点</a><a class="sub" href="#numprint-s5">調査手順</a><a class="sub" href="#numprint-s12">使用した検索クエリ・条件</a><a class="" href="#numprint-s13">Flag</a><a class="" href="#numprint-s14">References</a><a class="sub" href="#numprint-s15">マルウェア・Gistの特定</a><a class="sub" href="#numprint-s16">コミット履歴・メールアドレスの特定</a></nav><article class="prose"><h2 id="numprint-s1">Challenge</h2>
+<p>!!本問題では、マルウェアに関する公開情報を扱います。調査時には、ご自身の環境が汚染されないように気をつけて調査を実施してください。!!</p>
+<p>2026年10月下旬、PyPIにアップロードされているパッケージnumprint 1.2.0が悪性だと報告された。そのパッケージでは、インストールしたとたんに遠隔操作のプログラムが動き出し、GitHub Gistを指令の置き場に使っていた。</p>
+<p>このGistを作ったGitHubアカウントのユーザー名を答えよ。 また、そのアカウントと紐づくGmailアドレスを答えよ。</p>
+<p>フラグ形式: GitHubユーザー名_Gmailアドレス</p>
+<h3 id="numprint-s2">English</h3>
+<p>!!This challenge involves publicly available information about malware. Take appropriate precautions during your investigation to avoid compromising your own system.!!</p>
+<p>In late October 2026, version 1.2.0 of the PyPI package numprint was reported to be malicious.</p>
+<p>The package executed a remote access program immediately upon installation and used a GitHub Gist as a command-and-control (C2) channel.</p>
+<p>Identify the GitHub username of the account that created this Gist, as well as the Gmail address associated with that account.</p>
+<p>Flag format: GitHubUsername_GmailAddress</p>
+<h2 id="numprint-s3">Investigation</h2>
+<h3 id="numprint-s4">初期分析と着眼点</h3>
+<p>問題文から、調査対象となる情報は以下の4点に整理できる。</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>項目</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>パッケージ名</td>
+<td><code>numprint</code></td>
+</tr>
+<tr>
+<td>バージョン</td>
+<td><code>1.2.0</code></td>
+</tr>
+<tr>
+<td>悪性報告時期</td>
+<td>2026年10月下旬</td>
+</tr>
+<tr>
+<td>C2チャネル</td>
+<td>GitHub Gist</td>
+</tr>
+</tbody>
+</table></div>
+<p>GitHub Gistは固有のIDを持ち、GitHub REST APIを利用することで所有者などのメタデータを取得できる。</p>
+<p>そのため、まずマルウェアに関する公開情報からC2として使用されたGistのIDを特定し、そこからGitHubアカウントを逆引きする方針とした。</p>
+<p>また、GitHubのプロフィールにメールアドレスが公開されていなくても、Gitのコミット履歴には作成者のメールアドレスが残されている場合がある。</p>
+<p>今回はマルウェアのインストールや実行を行わず、公開情報とGitHub APIのみを利用して調査した。</p>
+<h3 id="numprint-s5">調査手順</h3>
+<h4 id="numprint-s6">1. マルウェアに関する公開情報を調べる</h4>
+<p><code>numprint 1.2.0</code> に関するマルウェア分析情報を検索したところ、悪性パッケージの識別子として <code>MAL-2026-18343</code> が確認できた。</p>
+<p>さらに、GitHub上に以下のリポジトリが存在することがわかった。</p>
+<pre><code>https://github.com/Hritik00s/numprint
+</code></pre>
+<p>リポジトリ内の <code>setup.py</code> と公開分析情報から、C2として使用されたGitHub GistのIDを特定した。</p>
+<pre><code>3775fd9235aa6ef29e96eb96274a0e34
+</code></pre>
+<p>この時点で、リポジトリの所有者である <code>Hritik00s</code> が有力候補となった。</p>
+<p>ただし、リポジトリの所有者とGistの所有者が同一であるとは限らないため、GitHub APIを利用して確認することにした。</p>
+<h4 id="numprint-s7">2. GitHub Gist APIから所有者を特定する</h4>
+<p>GitHub REST APIには、Gist IDを指定して情報を取得するエンドポイントが用意されている。</p>
+<pre><code>GET https://api.github.com/gists/3775fd9235aa6ef29e96eb96274a0e34
+</code></pre>
+<p>今回の調査環境はiPadだったが、公開情報を取得するGETリクエストであれば、SafariのアドレスバーにAPIのURLを入力するだけで実行できる。</p>
+<p>レスポンスに含まれる <code>owner.login</code> を確認した結果、以下のGitHubユーザー名が得られた。</p>
+<pre><code>Hritik00s
+</code></pre>
+<p>これにより、問題文で指定されたGistの所有者と、<code>numprint</code> リポジトリの所有者が一致することを確認した。</p>
+<h4 id="numprint-s8">3. GitHubの公開プロフィールを調べる</h4>
+<p>次に、GitHub REST APIのユーザー情報取得エンドポイントを利用した。</p>
+<pre><code>GET https://api.github.com/users/Hritik00s
+</code></pre>
+<p>しかし、レスポンスのメールアドレス欄は以下のようになっていた。</p>
+<pre><code class="language-json">"email": null
+</code></pre>
+<p>GitHubでは、公開プロフィールにメールアドレスを表示しない設定が可能である。</p>
+<p>このため、プロフィール情報から直接Gmailアドレスを取得することはできなかった。</p>
+<p>そこで、<strong>Gitコミットのメタデータからメールアドレスを特定する方針</strong>に切り替えた。</p>
+<h4 id="numprint-s9">4. numprintのコミット履歴を調べる</h4>
+<p>GitHub REST APIでは、リポジトリのコミット一覧を取得できる。</p>
+<pre><code>GET https://api.github.com/repos/Hritik00s/numprint/commits?per_page=100
+</code></pre>
+<p>Gitコミットの作成者情報は、レスポンスの <code>commit.author</code> に含まれている。</p>
+<p>一方、GitHubアカウントとの対応関係は <code>author.login</code> から確認できる。</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>フィールド</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>commit.author.name</code></td>
+<td>Gitコミットに記録された作成者名</td>
+</tr>
+<tr>
+<td><code>commit.author.email</code></td>
+<td>Gitコミットに記録されたメールアドレス</td>
+</tr>
+<tr>
+<td><code>commit.author.date</code></td>
+<td>コミット作成日時</td>
+</tr>
+<tr>
+<td><code>author.login</code></td>
+<td>対応するGitHubユーザー名</td>
+</tr>
+<tr>
+<td><code>commit.committer.email</code></td>
+<td>コミット実行者のメールアドレス</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>numprint</code> リポジトリのコミット履歴39件を調べたところ、作成者として大学ドメインのメールアドレスが記録されていた。</p>
+<p>しかし、問題文では明確にGmailアドレスが指定されているため、このメールアドレスは解答には使用できない。</p>
+<p><strong>同一アカウントでも、リポジトリやコミットの時期によって異なるメールアドレスを使用している可能性がある</strong>と考え、他の公開リポジトリにも調査範囲を広げた。</p>
+<h4 id="numprint-s10">5. 他の公開リポジトリのコミット履歴を調べる</h4>
+<p><code>Hritik00s</code> が所有する複数の公開リポジトリについて、同様にコミット履歴を取得した。</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>リポジトリ</th>
+<th style="text-align:right">コミット数</th>
+<th>メールアドレスの種類</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>numprint</td>
+<td style="text-align:right">39</td>
+<td>大学ドメイン</td>
+</tr>
+<tr>
+<td>testerz</td>
+<td style="text-align:right">1</td>
+<td>大学ドメイン</td>
+</tr>
+<tr>
+<td>checkout-operations-runbook-1011</td>
+<td style="text-align:right">6</td>
+<td>大学ドメイン</td>
+</tr>
+<tr>
+<td>testLd</td>
+<td style="text-align:right">0</td>
+<td>—</td>
+</tr>
+<tr>
+<td>pushme</td>
+<td style="text-align:right">0</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Launchdarkly-Git-application</td>
+<td style="text-align:right">23</td>
+<td>Gmail</td>
+</tr>
+</tbody>
+</table></div>
+<p>このうち、<code>Launchdarkly-Git-application</code> のコミット履歴にGmailアドレスが記録されていた。</p>
+<p>使用したAPIは以下のとおり。</p>
+<pre><code>GET https://api.github.com/repos/Hritik00s/Launchdarkly-Git-application/commits?per_page=100
+</code></pre>
+<p>取得したコミットの作成者情報と、対応するGitHubユーザー名を照合した。</p>
+<h4 id="numprint-s11">6. GmailアドレスとGitHubアカウントの対応を確認する</h4>
+<p>該当リポジトリのコミット情報から、以下の記録を確認した。</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>項目</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>リポジトリ</td>
+<td><code>Launchdarkly-Git-application</code></td>
+</tr>
+<tr>
+<td>GitHubユーザー名</td>
+<td><code>Hritik00s</code></td>
+</tr>
+<tr>
+<td>メールアドレス</td>
+<td><code>[非掲載]</code></td>
+</tr>
+<tr>
+<td>コミット日時（UTC）</td>
+<td><code>2026-03-21T19:12:40Z</code></td>
+</tr>
+<tr>
+<td>コミットSHA</td>
+<td><code>9211f5d94e1e47ee82eb481e3f7d4e912ac5ebf6</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>同じメールアドレスは複数のコミットに記録されており、それらのコミットはGitHub上で <code>Hritik00s</code> に関連付けられていた。</p>
+<p>Gitコミットに記録されたメールアドレスが、必ずしもGitHubへのログインに使用されるメールアドレスであるとは限らない。</p>
+<p>しかし、問題文で求められているのはGistを作成したGitHubアカウントと紐づくGmailアドレスであり、公開コミットの記録はその関連性を示す根拠となる。</p>
+<p>以上から、特定したGitHubユーザー名とGmailアドレスを指定された形式で連結した。</p>
+<h3 id="numprint-s12">使用した検索クエリ・条件</h3>
+<p>マルウェアの公開情報と関連リポジトリの探索には、以下の語句を使用した。</p>
+<pre><code>numprint 1.2.0
+numprint malware
+numprint GitHub Gist
+Hritik00s numprint
+</code></pre>
+<p>GitHub APIでは主に以下のエンドポイントを利用した。</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>エンドポイント</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>/gists/{gist_id}</code></td>
+<td>Gistの所有者の確認</td>
+</tr>
+<tr>
+<td><code>/users/{username}</code></td>
+<td>公開プロフィールの取得</td>
+</tr>
+<tr>
+<td><code>/repos/{owner}/{repo}/commits</code></td>
+<td>コミット履歴の取得</td>
+</tr>
+</tbody>
+</table></div>
+<p>コミット履歴の調査では、<code>per_page=100</code> を指定し、<code>commit.author.email</code> と <code>author.login</code> を照合した。</p>
+<h2 id="numprint-s13">Flag</h2>
+<pre><code>[非掲載]
+</code></pre>
+<h2 id="numprint-s14">References</h2>
+<h3 id="numprint-s15">マルウェア・Gistの特定</h3>
+<ul>
+<li><a href="https://github.com/Hritik00s/numprint" rel="noopener noreferrer" target="_blank">GitHub — Hritik00s/numprint</a> — 対象パッケージのリポジトリ</li>
+<li><a href="https://api.github.com/gists/3775fd9235aa6ef29e96eb96274a0e34" rel="noopener noreferrer" target="_blank">GitHub Gist API — 対象Gist</a> — Gist所有者の確認</li>
+<li><a href="https://api.github.com/users/Hritik00s" rel="noopener noreferrer" target="_blank">GitHub API — Hritik00s</a> — 公開プロフィールの確認</li>
+</ul>
+<h3 id="numprint-s16">コミット履歴・メールアドレスの特定</h3>
+<ul>
+<li><a href="https://api.github.com/repos/Hritik00s/numprint/commits?per_page=100" rel="noopener noreferrer" target="_blank">GitHub API — numprint commits</a> — 対象パッケージのコミット履歴</li>
+<li><a href="https://github.com/Hritik00s/Launchdarkly-Git-application" rel="noopener noreferrer" target="_blank">GitHub — Launchdarkly-Git-application</a> — Gmailアドレスが記録されていたリポジトリ</li>
+<li><a href="https://api.github.com/repos/Hritik00s/Launchdarkly-Git-application/commits?per_page=100" rel="noopener noreferrer" target="_blank">GitHub API — Launchdarkly-Git-application commits</a> — コミット作成者のメールアドレスとGitHubアカウントの照合</li>
+<li><a href="https://docs.github.com/en/rest/gists/gists" rel="noopener noreferrer" target="_blank">GitHub Docs — REST API endpoints for gists</a> — Gist情報の取得方法</li>
+<li><a href="https://docs.github.com/en/rest/commits/commits" rel="noopener noreferrer" target="_blank">GitHub Docs — REST API endpoints for commits</a> — コミット情報の取得方法</li>
+</ul>
+<p>今回のように、GitHubの公開プロフィールにメールアドレスが記載されていない場合でも、<strong>複数のリポジトリにわたるコミット履歴の調査とGitHubアカウントの照合</strong>によって、関連するメールアドレスを特定できる場合がある。</p>
+<p>また、GitHub REST APIによる公開情報の取得はブラウザのみで実行できるため、PCや専用の調査ツールがなくても調査を進めることができる。</p>
+</article></div><nav class="nextprev" aria-label="前後の記事"><a href="../dock/index.html">← dock</a><a href="../ramen/index.html">ramen →</a></nav></main><footer class="footer"><span>OPEN xINT CTF / 2026</span><span>INFORMATION ARCHIVE &nbsp; — &nbsp; VOL. 02</span></footer></div><script src="../assets/app.js" defer></script></body></html>

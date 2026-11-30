@@ -1,0 +1,236 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#171718"><title>dock — Open xINT CTF 2026</title><link rel="stylesheet" href="../assets/style.css"></head><body class=""><div class="read-progress" aria-hidden="true"></div><div class="shell"><header class="mast"><a class="brand" href="../index.html"><span class="mark">⌁</span><span>Open xINT / 2026</span></a><div class="mast-right"><span class="signal-state"><i class="pulse"></i>RECORD ONLINE</span><a href="../index.html">INDEX ↗</a></div></header><main><header class="article-header"><div><a class="back" href="../index.html">← ALL RECORDS</a><h1>dock</h1><div class="article-meta"><span class="status">SOLVED</span><span>100 PT</span><span>GEOINT / AIS</span></div></div><div class="article-number">/02</div></header><div class="reading"><nav class="toc" aria-label="記事の目次"><p class="toc-title">/ CONTENTS</p><a class="" href="#dock-s1">Challenge</a><a class="" href="#dock-s3">Investigation</a><a class="sub" href="#dock-s4">初期分析と着眼点</a><a class="sub" href="#dock-s5">調査手順</a><a class="sub" href="#dock-s12">使用した検索クエリ・条件</a><a class="" href="#dock-s13">Flag</a><a class="" href="#dock-s14">References</a><a class="sub" href="#dock-s15">位置・マリーナの特定</a><a class="sub" href="#dock-s16">AIS・船舶情報</a><a class="sub" href="#dock-s17">写真・動画の補助調査</a></nav><article class="prose"><h2 id="dock-s1">Challenge</h2>
+<p>写真の左一番手間に、少なくとも6年前から停泊している船舶のMMSIを答えよ。</p>
+<h3 id="dock-s2">English</h3>
+<p>What is the MMSI of the vessel in the far-left foreground of the photo, which has been moored there for at least six years?</p>
+<p><span class="missing">[画像未収録] 問題画像：DOCK E800のゲートと係留船</span></p>
+<h2 id="dock-s3">Investigation</h2>
+<h3 id="dock-s4">初期分析と着眼点</h3>
+<p>写真には、マリーナのゲートと複数のプレジャーボートが写っている。ゲートには <strong><code>DOCK E800</code></strong> とあり、左下の案内板から <strong><code>SLIPS E801 THRU E820</code></strong>、管理事務所の電話番号 <strong><code>310-823-3032</code></strong> を読み取れた。</p>
+<p>まず電話番号を調べ、米国カリフォルニア州 <strong>Marina del Rey</strong> にある <strong>The Marina at Marina City Club（Marina City Marina）</strong> の連絡先と一致することを確認した。カリフォルニア州のマリーナ情報にも、住所 <code>4333 Admiralty Way, Marina del Rey, CA 90292</code> と同じ電話番号が掲載されている。</p>
+<p>また、写真ファイルのEXIFには次の情報が記録されていた。</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>項目</th>
+<th>値</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>撮影日</td>
+<td>2026年8月15日</td>
+</tr>
+<tr>
+<td>撮影位置・緯度</td>
+<td><code>33.983808</code></td>
+</tr>
+<tr>
+<td>撮影位置・経度</td>
+<td><code>-118.450797</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>これは撮影者の位置であり、船そのものの座標ではない。</p>
+<p>ここで重要なのが、問題文にある <strong>「少なくとも6年前から」</strong> という条件である。単に現在の係留船を調べるのではなく、<strong>2020年8月以前にも同じ場所付近にいた船を、過去の記録から探せる</strong> と考えた。</p>
+<h3 id="dock-s5">調査手順</h3>
+<h4 id="dock-s6">1. 桟橋と対象船の位置を絞り込む</h4>
+<p><code>Marina City Club</code> を地図で検索し、Google Earthの航空写真と問題画像を比較した。ゲートの表示から対象は <strong>Dock E800（E801〜E820）</strong> とわかり、スリップ番号は <strong>E-817付近</strong> と推定した。</p>
+<p>最初は近くに写る細長いパワーボートに着目したが、桟橋の位置関係を見直すと別の船だった。航空写真を確認し直し、赤丸で囲んだ2隻のうち、<strong>上側の白いモーターヨット</strong> に対象を修正した。</p>
+<p><span class="missing">[画像未収録] Google Earthで確認した対象船の位置。赤丸の上側の船を調査対象とした</span></p>
+<h4 id="dock-s7">2. 現在のAISと公開写真・動画を調べる</h4>
+<p>MarineTrafficやVesselFinderなどの船舶追跡サイトを調べたものの、スリップ番号だけから対象船のAIS情報を直接特定することはできなかった。</p>
+<p>そこで、Marina City Clubの紹介写真、物件情報サイトの眺望写真、マリーナ周辺を撮影したドローン映像や現地動画も検索した。対象船を船名まで読み取れる角度で撮影した資料は得られなかったため、<strong>過去のAISデータから係留位置と船名を逆引きする方針</strong>に切り替えた。</p>
+<h4 id="dock-s8">3. NOAAの過去のAIS記録を検索する</h4>
+<p>NOAA（米国海洋大気庁）Pacific Marine Environmental Laboratoryが公開する <strong>ERDDAP</strong> の年別AISデータセットを利用した。2019年の <code>AIS2019_AIS</code> と2020年の <code>AIS2020_AIS</code> を、写真のGPS座標を含む範囲で検索した。</p>
+<p>指定した緯度経度の範囲は以下のとおり。</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>条件</th>
+<th style="text-align:right">値</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Lat &gt;=</code></td>
+<td style="text-align:right"><code>33.9829</code></td>
+</tr>
+<tr>
+<td><code>Lat &lt;=</code></td>
+<td style="text-align:right"><code>33.9847</code></td>
+</tr>
+<tr>
+<td><code>Lon &gt;=</code></td>
+<td style="text-align:right"><code>-118.4519</code></td>
+</tr>
+<tr>
+<td><code>Lon &lt;=</code></td>
+<td style="text-align:right"><code>-118.4497</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>ERDDAPでは <code>MMSI</code>、<code>time</code>、<code>Lat</code>、<code>Lon</code>、<code>SOG</code>（対地速力）、<code>VesselName</code> などを確認できる。データを画面に表示し、2019年と2020年の検索結果をそれぞれPDFとして保存して比較した。</p>
+<h4 id="dock-s9">4. 2019年の候補を検討する</h4>
+<p>2019年の検索結果は1,219行あり、同一座標付近で繰り返し受信される船が複数見つかった。</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>船名</th>
+<th>MMSI</th>
+<th>主な受信座標（緯度, 経度）</th>
+<th style="text-align:right">2019年の記録数</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SWEET MELISSA</td>
+<td><code>338094919</code></td>
+<td><code>33.98362, -118.45091</code></td>
+<td style="text-align:right">327</td>
+</tr>
+<tr>
+<td>ALWAYS MISS BEHAVEN</td>
+<td><code>338219524</code></td>
+<td><code>33.98362, -118.45017</code></td>
+<td style="text-align:right">321</td>
+</tr>
+<tr>
+<td>PASSAGE WEST II</td>
+<td><code>366862220</code></td>
+<td><code>33.98322, -118.45136</code></td>
+<td style="text-align:right">354</td>
+</tr>
+<tr>
+<td>FISH OUT OF WATER</td>
+<td><code>338182518</code></td>
+<td><code>33.98350, -118.45020</code></td>
+<td style="text-align:right">110</td>
+</tr>
+</tbody>
+</table></div>
+<p>このうち <strong>SWEET MELISSA（MMSI <code>338094919</code>）</strong> は2019年を通じて近隣で受信され、後年には同じMMSIが <strong>SWEET MAY</strong> として掲載されていたため、いったん有力候補となった。</p>
+<p>しかし、対象スリップとの位置関係を十分に説明できなかった。<strong>長期にわたって近隣でAISを送信していることだけでは、問題画像の船とは特定できない</strong>。</p>
+<h4 id="dock-s10">5. 2020年のAIS記録からXTSEAを発見する</h4>
+<p>2020年の検索結果を調べると、2019年の有力候補には含まれていなかった <strong>XTSEA</strong> が登場した。</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>項目</th>
+<th>2020年6月10日の記録</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>船名</td>
+<td><strong>XTSEA</strong></td>
+</tr>
+<tr>
+<td>MMSI</td>
+<td><strong><code>338230355</code></strong></td>
+</tr>
+<tr>
+<td>記録日時（UTC）</td>
+<td><code>2020-06-10T23:58:51Z</code></td>
+</tr>
+<tr>
+<td>緯度</td>
+<td><code>33.98376</code></td>
+</tr>
+<tr>
+<td>経度</td>
+<td><code>-118.45072</code></td>
+</tr>
+<tr>
+<td>SOG</td>
+<td><code>0.0 kn</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>この記録は、撮影日の <strong>2026年8月15日から6年以上前</strong> にあたる。</p>
+<p>さらに、XTSEAは2020年6月13日以降も同じ場所付近で繰り返し記録されており、2020年12月31日の記録は次のとおりだった。</p>
+<pre><code class="language-text">MMSI        338230355
+Time        2020-12-31T10:43:45Z
+Lat         33.98374
+Lon        -118.45067
+SOG         0.1
+VesselName  XTSEA
+</code></pre>
+<p>保存した2020年の検索結果には <strong>XTSEAの記録が96件</strong> あり、2020年中の継続的な係留を裏付ける材料となった。</p>
+<p>付近には <strong>VESPER（MMSI <code>368156420</code>）</strong> のAIS記録もあるが、2020年の検索結果では同船の記録は10月からであり、6月から確認できるXTSEAの方が、問題の「6年以上前」という条件に適合する。</p>
+<h4 id="dock-s11">6. 船舶情報サイトでMMSIを照合する</h4>
+<p>船名 <code>XTSEA</code> とMMSI <code>338230355</code> を船舶情報サイトで照合した。Wingo Marineでは、次の情報が掲載されている。</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>項目</th>
+<th>登録情報</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>船名</td>
+<td>XTSEA</td>
+</tr>
+<tr>
+<td>MMSI</td>
+<td><code>338230355</code></td>
+</tr>
+<tr>
+<td>船種</td>
+<td>Pleasure craft</td>
+</tr>
+<tr>
+<td>船籍</td>
+<td>United States</td>
+</tr>
+<tr>
+<td>全長</td>
+<td>13 m</td>
+</tr>
+<tr>
+<td>幅</td>
+<td>5 m</td>
+</tr>
+</tbody>
+</table></div>
+<p>同サイトには2026年11月のAIS受信情報も掲載されており、<strong>2020年の履歴と2026年の船舶情報を同一MMSIで結び付けられた</strong>。対象船の位置関係、船種、6年以上前の係留記録を総合し、XTSEAを答えとした。</p>
+<h3 id="dock-s12">使用した検索クエリ・条件</h3>
+<p>場所の特定や資料探索では、以下の語句を用いた。</p>
+<pre><code class="language-text">Marina City Club
+Marina del Rey
+E-817
+XTSEA 338230355 Marina del Rey 2026 yacht AIS
+NOAA PMEL ERDDAP AIS2019 AIS2020 dataset
+</code></pre>
+<p>AISの抽出条件は、前述の緯度経度4条件と、年別データセット <code>AIS2019_AIS</code> / <code>AIS2020_AIS</code> の指定である。一般的なウェブ検索では拾えない<strong>過去の停泊位置</strong>を、年別のAIS記録から調べたことが決め手になった。</p>
+<h2 id="dock-s13">Flag</h2><button class="code-copy" data-copy="338230355" type="button">COPY</button>
+<pre><code class="language-text">338230355
+</code></pre>
+<p><strong>XTSEA</strong> のMMSI。</p>
+<h2 id="dock-s14">References</h2>
+<h3 id="dock-s15">位置・マリーナの特定</h3>
+<ul>
+<li><a href="https://dbw.parks.ca.gov/BoatingFacilities/f/900" rel="noopener noreferrer" target="_blank">California State Parks — Essex Marina City Marina</a> — 住所と電話番号の照合</li>
+<li><a href="https://earth.google.com/" rel="noopener noreferrer" target="_blank">Google Earth</a> — Dock E800周辺の航空写真と係留位置の照合</li>
+<li><a href="https://dockwa.com/explore/destination/wgc72y-the-marina-at-marina-city-club" rel="noopener noreferrer" target="_blank">The Marina at Marina City Club — Dockwa</a> — マリーナの施設情報</li>
+</ul>
+<h3 id="dock-s16">AIS・船舶情報</h3>
+<ul>
+<li><a href="https://data.pmel.noaa.gov/pmel/erddap/tabledap/AIS2019_AIS.html" rel="noopener noreferrer" target="_blank">NOAA PMEL ERDDAP — AIS2019_AIS</a> — 2019年のAIS位置情報</li>
+<li><a href="https://data.pmel.noaa.gov/pmel/erddap/tabledap/AIS2020_AIS.html" rel="noopener noreferrer" target="_blank">NOAA PMEL ERDDAP — AIS2020_AIS</a> — XTSEAの2020年6月以降のAIS記録</li>
+<li><span class="missing-link">2019年の抽出結果（PDF）（未収録）</span> — 指定範囲の2019年の検索結果</li>
+<li><span class="missing-link">2020年の抽出結果（PDF）（未収録）</span> — 指定範囲の2020年の検索結果</li>
+<li><a href="https://marinecadastre.gov/accessais/" rel="noopener noreferrer" target="_blank">NOAA MarineCadastre — AccessAIS</a> — 過去のAISデータの探索先</li>
+<li><a href="https://wingo-marine.com/ship/xtsea-338230355" rel="noopener noreferrer" target="_blank">Wingo Marine — XTSEA, MMSI 338230355</a> — 船名・MMSI・船種・寸法と2026年のAIS情報の照合</li>
+</ul>
+<h3 id="dock-s17">写真・動画の補助調査</h3>
+<ul>
+<li><a href="https://marinas.com/view/marina/wgc72y_The_Marina_at_Marina_City_Club_Marina_Del_Rey_CA_United_States" rel="noopener noreferrer" target="_blank">Marinas.com — The Marina at Marina City Club</a> — マリーナの航空写真</li>
+<li><a href="https://www.loopnet.com/Listing/4333-Admiralty-Way-Marina-Del-Rey-CA/25051893/" rel="noopener noreferrer" target="_blank">LoopNet — 4333 Admiralty Way</a> — 周辺のドローン・物件写真</li>
+<li><a href="https://bellingham-marine.com/project/marina-at-marina-city-club/" rel="noopener noreferrer" target="_blank">Bellingham Marine — Marina at Marina City Club</a> — 桟橋の施工・撮影資料</li>
+<li><a href="https://lolaclips.com/footage-archive/lola_drone/LDR-01-1651/wide_of_marina_del_rey_yachts_moored_in_stunning_sunset_2_7k" rel="noopener noreferrer" target="_blank">LOLA Clips — Marina del Reyの空撮映像</a> — 2021年のドローン映像</li>
+<li><a href="https://www.youtube.com/watch?v=LR3utXUpHzI&amp;t=144s" rel="noopener noreferrer" target="_blank">YouTube — Marina del Rey / California Photowalk</a> — マリーナ周辺の現地映像</li>
+<li><a href="https://www.youtube.com/watch?v=I84IKGgPlZQ" rel="noopener noreferrer" target="_blank">YouTube — Marina City Club Towers Inspection</a> — 2021年の現地報道映像</li>
+</ul>
+<p>今回のように、停泊船のAIS情報が現在の地図に見つからない場合でも、<strong>撮影地点の特定・桟橋配置の照合・過去のAIS記録の抽出</strong>を組み合わせることで、船名とMMSIにたどり着ける。</p>
+</article></div><nav class="nextprev" aria-label="前後の記事"><a href="../houryu/index.html">← houryu</a><a href="../numprint/index.html">numprint →</a></nav></main><footer class="footer"><span>OPEN xINT CTF / 2026</span><span>INFORMATION ARCHIVE &nbsp; — &nbsp; VOL. 02</span></footer></div><script src="../assets/app.js" defer></script></body></html>

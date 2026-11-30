@@ -1,0 +1,318 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#171718"><title>callsign — Open xINT CTF 2026</title><link rel="stylesheet" href="../assets/style.css"></head><body class=""><div class="read-progress" aria-hidden="true"></div><div class="shell"><header class="mast"><a class="brand" href="../index.html"><span class="mark">⌁</span><span>Open xINT / 2026</span></a><div class="mast-right"><span class="signal-state"><i class="pulse"></i>RECORD ONLINE</span><a href="../index.html">INDEX ↗</a></div></header><main><header class="article-header"><div><a class="back" href="../index.html">← ALL RECORDS</a><h1>callsign</h1><div class="article-meta"><span class="status">SOLVED</span><span>100 PT</span><span>HISTINT / 船舶登録簿</span></div></div><div class="article-number">/09</div></header><div class="reading"><nav class="toc" aria-label="記事の目次"><p class="toc-title">/ CONTENTS</p><a class="" href="#callsign-s1">Challenge</a><a class="" href="#callsign-s3">Investigation</a><a class="sub" href="#callsign-s4">初期分析と着眼点</a><a class="sub" href="#callsign-s5">調査手順</a><a class="sub" href="#callsign-s13">使用した検索クエリ・条件</a><a class="" href="#callsign-s14">Flag</a><a class="" href="#callsign-s15">References</a><a class="sub" href="#callsign-s16">部隊・領空侵犯の特定</a><a class="sub" href="#callsign-s17">MiG-25の返還・輸送船の特定</a><a class="sub" href="#callsign-s18">船舶情報・船舶登録簿</a></nav><article class="prose"><h2 id="callsign-s1">Challenge</h2>
+<p>写真の部隊は、航空自衛隊三沢基地で発足した。その発足日は、福岡県沖ノ島の北西の領海上空で初めて領空侵犯が記録された日である。 この部隊の創隊の契機となった航空機は、発足日のちょうど7年前の同日に日本を離れた。この航空機は、船に積載されて輸送された。 この輸送に使われた船について、当時の船舶登録簿を確認せよ。使用する版は、その航空機が日本を離れた日を含む登録年度の版とする。 その船は、無線で何と名乗ったか。また、登録簿に記載された発電機の総容量は何kWか。</p>
+<p>フラグ: 発電機総容量_コールサイン（英大文字4字）</p>
+<h3 id="callsign-s2">English</h3>
+<p>The unit shown in the photo was established at Misawa Air Base of the Japan Air Self-Defense Force (JASDF). The date of its establishment was the same day that Japan recorded its first airspace violation over its territorial waters northwest of Okinoshima Island, Fukuoka Prefecture.</p>
+<p>The aircraft that prompted the formation of this unit left Japan exactly seven years earlier, on the same month and day. The aircraft was transported aboard a ship.</p>
+<p>Consult the ship register from the registration year that includes the date the aircraft departed Japan.</p>
+<p>What was the ship's radio call sign, and what was the total generator capacity, in kW, recorded in the register?</p>
+<p>Flag format: TotalGeneratorCapacity_CallSign (four uppercase letters)</p>
+<h2 id="callsign-s3">Investigation</h2>
+<h3 id="callsign-s4">初期分析と着眼点</h3>
+<p>問題文には、対象船舶にたどり着くための複数の手掛かりが含まれている。</p>
+<ul>
+<li>航空自衛隊三沢基地で発足した部隊</li>
+<li>福岡県沖ノ島北西の領海上空における最初の領空侵犯記録</li>
+<li>部隊の創隊の契機となった航空機</li>
+<li>部隊発足日のちょうど7年前に行われた航空機の船舶輸送</li>
+<li>輸送当時の年度版船舶登録簿</li>
+</ul>
+<p>まず、領空侵犯の記録から部隊の発足日を特定し、その日付を基準に航空機と輸送船を調べる方針とした。</p>
+<p>また、問題文では単に船舶の情報を求めるのではなく、<strong>特定の登録年度の船舶登録簿を参照すること</strong>が指定されている。現在の船舶情報データベースだけではなく、当時の原資料を探す必要がある。</p>
+<h3 id="callsign-s5">調査手順</h3>
+<h4 id="callsign-s6">1. 沖ノ島北西における最初の領空侵犯を特定する</h4>
+<p>防衛省統合幕僚監部が公開している緊急発進実施状況の資料を調べた。</p>
+<p>『2024年度（令和6年度）緊急発進実施状況について』には、「領空侵犯の公表事例」として過去の領空侵犯が時系列順にまとめられている。</p>
+<p>福岡県沖ノ島北西の領海上空における最初の記録は、一覧のNo.15に掲載されていた。</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>項目</th>
+<th>記録</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>年月日</td>
+<td>1983年11月15日</td>
+</tr>
+<tr>
+<td>領侵犯地点</td>
+<td>福岡県沖ノ島北西領海上空</td>
+</tr>
+<tr>
+<td>国名</td>
+<td>ソ連</td>
+</tr>
+<tr>
+<td>機種・機数</td>
+<td>Tu-16、Tu-95 各1機</td>
+</tr>
+</tbody>
+</table></div>
+<p>したがって、対象部隊の発足日は <strong>1983年11月15日</strong> と特定できる。</p>
+<h4 id="callsign-s7">2. 部隊と創隊の契機となった航空機を特定する</h4>
+<p>航空自衛隊の部隊沿革を調べると、1983年11月15日に三沢基地で発足した部隊は <strong>臨時警戒航空隊</strong> であることがわかった。</p>
+<p>航空自衛隊の警戒航空団公式サイトには、旧ソ連のMiG-25戦闘機が函館空港に着陸した事件を契機として、臨時警戒航空隊が創隊されたことが記載されている。</p>
+<p>これは、1976年9月6日にソ連軍のヴィクトル・ベレンコ中尉がMiG-25戦闘機で函館空港に強行着陸した、いわゆる <strong>ベレンコ中尉亡命事件（MiG-25事件）</strong> である。</p>
+<p>この事件を契機として、地上レーダーによる低空飛行機の探知能力を補完するため、E-2C早期警戒機の導入が進められた。</p>
+<p>問題文の「発足日のちょうど7年前の同日」という条件から、MiG-25の日本出国日は次のように求められる。</p>
+<pre><code class="language-text">部隊発足日：1983年11月15日
+航空機出国日：1976年11月15日
+</code></pre>
+<h4 id="callsign-s8">3. 外交青書からMiG-25の輸送船を特定する</h4>
+<p>MiG-25事件後の機体返還について調べたところ、外務省が公開している1977年版外交青書に、ソ連側への機体引き渡しと輸送船に関する記述が見つかった。</p>
+<p>記録によると、1976年11月14日に茨城県の日立港で機体の引き渡しが行われ、翌15日に機体を積載したソ連貨物船 <strong>タイゴノス号</strong> が出港している。</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>項目</th>
+<th>特定結果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>輸送対象</td>
+<td>MiG-25戦闘機</td>
+</tr>
+<tr>
+<td>機体引き渡し日</td>
+<td>1976年11月14日</td>
+</tr>
+<tr>
+<td>出港日</td>
+<td>1976年11月15日</td>
+</tr>
+<tr>
+<td>出港地</td>
+<td>茨城県・日立港</td>
+</tr>
+<tr>
+<td>輸送船</td>
+<td>タイゴノス号</td>
+</tr>
+</tbody>
+</table></div>
+<p>出港日は、臨時警戒航空隊の発足日のちょうど7年前という条件と一致する。</p>
+<p>これにより、調査対象の船舶をタイゴノス号に絞り込むことができた。</p>
+<h4 id="callsign-s9">4. 船舶情報データベースから無線呼出符号を調べる</h4>
+<p>タイゴノス号の日本語表記から、英語およびロシア語の船名を調べた。</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>言語・表記</th>
+<th>船名</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>日本語</td>
+<td>タイゴノス</td>
+</tr>
+<tr>
+<td>ラテン文字</td>
+<td>TAIGONOS / TAYGONOS</td>
+</tr>
+<tr>
+<td>ロシア語</td>
+<td>ТАЙГОНОС</td>
+</tr>
+</tbody>
+</table></div>
+<p>ロシアの船舶情報データベースであるFleetPhotoを調べ、対象船の無線呼出符号とIMO番号を確認した。</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>項目</th>
+<th>値</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>無線呼出符号（Call Sign）</td>
+<td><code>UGRQ</code></td>
+</tr>
+<tr>
+<td>IMO番号</td>
+<td><code>6605814</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>IMO番号は船名の表記揺れにかかわらず同一船舶を照合するために利用できる。</p>
+<p>ただし、問題文では当時の船舶登録簿を確認するよう指定されているため、この時点では解答を確定せず、1976～1977年版の登録簿を探すことにした。</p>
+<h4 id="callsign-s10">5. ソ連の船舶登録簿を確認する</h4>
+<p>ソ連の船舶であることから、まずソ連の船舶登録機関が発行した登録簿を探した。</p>
+<p>公開されている1976～1977年版のスキャンPDFを入手した。</p>
+<pre><code class="language-text">Register Book of Sea-going Ships of the USSR
+1976–1977
+
+Регистровая книга морских судов СССР
+1976–77
+</code></pre>
+<p>このPDFにはテキストデータがなく、通常の文字列検索ができない。船名がキリル文字のアルファベット順に並んでいることを利用し、<code>Т</code> から始まる船名の掲載ページを探した。</p>
+<p>書籍の643ページ（PDFの644ページ）に、対象船の <strong>ТАЙГОНОС</strong> が掲載されていた。</p>
+<p>無線呼出符号はキリル文字で <code>УГРЩ</code> と記載されており、国際表記の <code>UGRQ</code> と一致する。</p>
+<p>しかし、この登録簿には問題で求められている発電機の総容量が掲載されていなかった。</p>
+<p>第7欄には次のような数値が記載されている。</p>
+<pre><code class="language-text">5 × 620
+───────
+  1400
+</code></pre>
+<p>登録簿の凡例を確認すると、これは主機関のシリンダー数、シリンダー内径、ピストン行程を示すものであり、発電機の出力ではないことがわかった。</p>
+<p>そのため、機関設備に関するより詳細な情報が掲載されている別の船舶登録簿を探す方針に切り替えた。</p>
+<h4 id="callsign-s11">6. Lloyd's Register of Shippingの1976～1977年版を探す</h4>
+<p>英国のロイド船級協会が発行する <strong>Lloyd's Register of Shipping</strong> について調べた。</p>
+<p>国内外の図書館の所蔵情報から1976～1977年版の存在を確認し、さらにInternet Archiveで、ロイド船級協会のアーカイブが公開したデジタル版を発見した。</p>
+<pre><code class="language-text">Lloyd’s Register of Shipping 1976-77 M-Z
+</code></pre>
+<p>船名がTから始まるため、参照するのはM–Z巻である。</p>
+<p>この資料にはスキャン画像に加えて、OCR処理された全文テキストが公開されている。</p>
+<p>船名の表記揺れを考慮し、<code>TAIGONOS</code>、<code>TAYGONOS</code>、IMO番号 <code>6605814</code> を検索対象とした。</p>
+<h4 id="callsign-s12">7. 登録簿から無線呼出符号と発電機容量を確認する</h4>
+<p>1976～1977年版のロイド船舶登録簿では、対象船が <strong>TAYGONOS</strong> として掲載されていた。</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>項目</th>
+<th>登録簿の記載</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>船名</td>
+<td>TAYGONOS</td>
+</tr>
+<tr>
+<td>IMO番号</td>
+<td><code>6605814</code></td>
+</tr>
+<tr>
+<td>無線呼出符号</td>
+<td><code>UGRQ</code></td>
+</tr>
+<tr>
+<td>建造年</td>
+<td>1965年</td>
+</tr>
+<tr>
+<td>船籍</td>
+<td>U.S.S.R.</td>
+</tr>
+<tr>
+<td>登録港</td>
+<td>Vladivostok</td>
+</tr>
+<tr>
+<td>船種</td>
+<td>General Cargo</td>
+</tr>
+<tr>
+<td>建造所</td>
+<td>Stocznia Gdanska</td>
+</tr>
+<tr>
+<td>全長</td>
+<td>123.88 m</td>
+</tr>
+<tr>
+<td>幅</td>
+<td>16.74 m</td>
+</tr>
+</tbody>
+</table></div>
+<p>船名、IMO番号、無線呼出符号が一致しているため、対象のタイゴノス号であることを確認できる。</p>
+<p>さらに、機関設備の記載部分には、以下の発電機情報があった。</p>
+<pre><code class="language-text">Gen 2 X 200kW 1 X 80kW
+</code></pre>
+<p>これは、200 kWの発電機が2基、80 kWの発電機が1基搭載されていることを示す。</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>発電機の定格出力</th>
+<th>基数</th>
+<th>合計</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>200 kW</td>
+<td>2</td>
+<td>400 kW</td>
+</tr>
+<tr>
+<td>80 kW</td>
+<td>1</td>
+<td>80 kW</td>
+</tr>
+<tr>
+<td><strong>総容量</strong></td>
+<td><strong>3</strong></td>
+<td><strong>480 kW</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>したがって、発電機の総容量は次のとおりである。</p>
+<pre><code class="language-text">200 × 2 + 80 × 1 = 480 kW
+</code></pre>
+<p>無線呼出符号と発電機の総容量の両方を、問題で指定された1976～1977年版の船舶登録簿から確認できた。</p>
+<h3 id="callsign-s13">使用した検索クエリ・条件</h3>
+<p>部隊、航空機、輸送船および船舶登録簿の探索に用いる検索語句は以下のとおり。</p>
+<pre><code class="language-text">福岡県 沖ノ島 北西 領空侵犯
+三沢基地 臨時警戒航空隊 1983年11月15日
+MiG-25 機体返還 1976年11月15日
+ミグ25 タイゴノス 日立港
+TAIGONOS
+TAYGONOS
+ТАЙГОНОС
+6605814
+Register Book of Sea-going Ships of the USSR 1976-1977
+Lloyd's Register of Shipping 1976-77 M-Z
+</code></pre>
+<p>特に、船名のラテン文字表記が資料によって異なるため、IMO番号を併用して検索することが有効だった。</p>
+<h2 id="callsign-s14">Flag</h2><button class="code-copy" data-copy="480_UGRQ" type="button">COPY</button>
+<p><code>480_UGRQ</code></p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>項目</th>
+<th>解答</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>無線呼出符号</td>
+<td><code>UGRQ</code></td>
+</tr>
+<tr>
+<td>発電機の総容量（kW）</td>
+<td><code>480</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>1976年11月15日にMiG-25を積載して日立港を出港したソ連貨物船、<strong>TAYGONOS（IMO 6605814）</strong> の登録情報。</p>
+<h2 id="callsign-s15">References</h2>
+<h3 id="callsign-s16">部隊・領空侵犯の特定</h3>
+<ul>
+<li><a href="https://www.mod.go.jp/js/pdf/2025/p20250410_02.pdf" rel="noopener noreferrer" target="_blank">防衛省統合幕僚監部 — 2024年度（令和6年度）緊急発進実施状況について</a> — 領空侵犯の公表事例No.15</li>
+<li><a href="https://www.mod.go.jp/asdf/awcw/second/third/index19.html" rel="noopener noreferrer" target="_blank">航空自衛隊 — 警戒航空団の沿革</a> — 臨時警戒航空隊の創隊とMiG-25事件との関係</li>
+<li><a href="https://www.mod.go.jp/asdf/about/history/history3.html" rel="noopener noreferrer" target="_blank">航空自衛隊 — 航空自衛隊の歴史（1970年代）</a> — MiG-25事件とE-2C早期警戒機の導入</li>
+<li><a href="https://www.mod.go.jp/asdf/about/history/history4.html" rel="noopener noreferrer" target="_blank">航空自衛隊 — 航空自衛隊の歴史（1980年代）</a> — 臨時警戒航空隊へのE-2C配備</li>
+</ul>
+<h3 id="callsign-s17">MiG-25の返還・輸送船の特定</h3>
+<ul>
+<li><a href="https://www.mofa.go.jp/mofaj/gaiko/bluebook/1977_1/s52-2-1-6.htm" rel="noopener noreferrer" target="_blank">外務省 — 1977年版外交青書 第2部 第1章 第6節 ソ連・東欧地域</a> — MiG-25の機体返還、タイゴノス号の船名と出港日</li>
+<li><a href="https://worldjpn.net/documents/texts/JPRU/19761115.S1J.html" rel="noopener noreferrer" target="_blank">データベース「世界と日本」— ミグ25型機の機体引渡しについての外務省情報文化局長談話</a> — 1976年11月15日付の外務省談話</li>
+</ul>
+<h3 id="callsign-s18">船舶情報・船舶登録簿</h3>
+<ul>
+<li><a href="https://fleetphoto.ru/" rel="noopener noreferrer" target="_blank">FleetPhoto</a> — タイゴノス号の船舶情報と無線呼出符号</li>
+<li><a href="https://www.mediafire.com/file/jr5mx49lfst7ur8/REGISTER_BOOK_JF_SEA-GOING_SHIPS_OF_THE_USSR_1976-1977.pdf/file" rel="noopener noreferrer" target="_blank">Register Book of Sea-going Ships of the USSR 1976–1977（PDF）</a> — 書籍643ページのТАЙГОНОСの登録情報</li>
+<li><a href="https://books.google.com/books?id=-6y2M0qjPiEC" rel="noopener noreferrer" target="_blank">Google Books — Register Book of Sea-going Ships of the USSR</a> — ソ連船舶登録簿の書誌情報</li>
+<li><a href="https://ci.nii.ac.jp/ncid/AA10534583" rel="noopener noreferrer" target="_blank">CiNii Books — Lloyd's Register of Shipping</a> — 国内図書館の所蔵情報</li>
+<li><a href="https://archive.org/details/HECROS1977MZ" rel="noopener noreferrer" target="_blank">Internet Archive — Lloyd’s Register of Shipping 1976-77 M-Z</a> — ロイド船舶登録簿のデジタル版</li>
+<li><a href="https://archive.org/stream/HECROS1977MZ/ROS1977MZcombined_djvu.txt" rel="noopener noreferrer" target="_blank">Lloyd’s Register of Shipping 1976-77 M-Z — Full Text</a> — TAYGONOSの無線呼出符号および発電機容量の確認</li>
+<li><a href="https://hec.lrfoundation.org.uk/archive-library/interpreting-the-register-books" rel="noopener noreferrer" target="_blank">Lloyd's Register Foundation — Interpreting the Register Books</a> — ロイド船舶登録簿の読み方</li>
+</ul>
+<p>今回の問題では、領空侵犯の記録、航空自衛隊の部隊沿革、外交青書、船舶登録簿という異なる分野の資料を、日付と船舶識別情報によって結び付けることが重要だった。</p>
+<p>また、同じ年度の船舶登録簿であっても、発行機関によって収録項目が異なる。<strong>対象船を発見することと、解答に必要な情報を収録した資料を発見することは別の調査工程である</strong>。ソ連船舶登録簿で得られなかった発電機容量を、同年度のロイド船舶登録簿から確認できたことが決め手となった。</p>
+</article></div><nav class="nextprev" aria-label="前後の記事"><a href="../einstein/index.html">← einstein</a><span></span></nav></main><footer class="footer"><span>OPEN xINT CTF / 2026</span><span>INFORMATION ARCHIVE &nbsp; — &nbsp; VOL. 02</span></footer></div><script src="../assets/app.js" defer></script></body></html>

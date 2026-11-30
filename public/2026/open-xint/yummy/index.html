@@ -1,0 +1,76 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#171718"><title>yummy — Open xINT CTF 2026</title><link rel="stylesheet" href="../assets/style.css"></head><body class=""><div class="read-progress" aria-hidden="true"></div><div class="shell"><header class="mast"><a class="brand" href="../index.html"><span class="mark">⌁</span><span>Open xINT / 2026</span></a><div class="mast-right"><span class="signal-state"><i class="pulse"></i>RECORD ONLINE</span><a href="../index.html">INDEX ↗</a></div></header><main><header class="article-header"><div><a class="back" href="../index.html">← ALL RECORDS</a><h1>yummy</h1><div class="article-meta"><span class="status">SOLVED</span><span>300 PT</span><span>GEOINT / 画像照合</span></div></div><div class="article-number">/05</div></header><div class="reading"><nav class="toc" aria-label="記事の目次"><p class="toc-title">/ CONTENTS</p><a class="" href="#yummy-s1">Challenge</a><a class="" href="#yummy-s3">Investigation</a><a class="sub" href="#yummy-s4">初期分析と着眼点</a><a class="sub" href="#yummy-s5">調査手順</a><a class="sub" href="#yummy-s9">使用した検索キーワード</a><a class="sub" href="#yummy-s10">特定に至った根拠</a><a class="" href="#yummy-s11">Flag</a><a class="" href="#yummy-s12">References</a></nav><article class="prose"><h2 id="yummy-s1">Challenge</h2>
+<p>このお店の名前は？</p>
+<h3 id="yummy-s2">English</h3>
+<p>What is the name of the shop?</p>
+<h2 id="yummy-s3">Investigation</h2>
+<h3 id="yummy-s4">初期分析と着眼点</h3>
+<p>問題画像（<code>yummy.jpg</code>）には、サラダを盛り付けた白い皿とカップが写っている。背景には大きなガラス窓、黒い椅子、長い木製テーブル、黒い柱に設置されたディスプレイがあり、テーブルには複数の新聞が置かれている。</p>
+<p>料理や食器だけでは店舗を絞り込むことが難しいため、テーブル上の新聞や店内の印刷物に着目した。新聞、メニュー、背景のディスプレイ、窓周辺などを切り出して拡大した。</p>
+<p>特に重要だったのは、テーブル上の新聞の題字がフィンランドの日刊紙 <strong>Helsingin Sanomat</strong> に見えたことである。これを手掛かりに、フィンランド、とりわけヘルシンキ市内のカフェを中心に調べる方針とした。</p>
+<h3 id="yummy-s5">調査手順</h3>
+<h4 id="yummy-s6">1. 新聞から所在地の候補を絞り込む</h4>
+<p>Helsingin Sanomat を手掛かりに、新聞が置かれているカフェや大型施設内の飲食店を調べた。</p>
+<p>新聞が置かれていることだけでは店舗を特定できないため、ガラス張りの開放的な内装や座席の配置、サラダを提供しているかどうかも比較条件とした。</p>
+<p>調査の結果、ヘルシンキ中心部の <strong>Sanomatalo</strong> にある <strong>Sanomakahvila</strong> が候補として浮上した。Sanomataloは新聞社などが入る建物であり、新聞を読めるカフェという特徴とも整合する。</p>
+<h4 id="yummy-s7">2. Sanomakahvilaの過去の写真と営業情報を調べる</h4>
+<p>2014年5月22日に公開されたブログ記事 <a href="https://joukolatar.blogspot.com/2014/05/sanomakahvila-mammojen-ja-vauvojen.html" rel="noopener noreferrer" target="_blank">Sanomakahvila - mammojen ja vauvojen olohuone</a> を見つけ、当時の店内写真を比較した。</p>
+<p>記事には、SanomakahvilaがSanomataloの地上階に広がるカフェであり、サラダやスープなどを提供し、Sanomaの最新の新聞・雑誌を読むことができると記載されている。</p>
+<p>2013年8月27日付の<a href="https://www.sanoma.fi/news/2013/news-imported-from-wp/uusi-sanomakahvila-elaa-kaupunkilaisten-rytmissa/" rel="noopener noreferrer" target="_blank">Sanomaの公式発表</a>にも、同年9月2日にSanomakahvilaが開業し、昼食時にはサラダとスープのビュッフェを提供することが記載されていた。</p>
+<p>新聞と料理の特徴は一致する一方、2014年の店内写真からは、問題画像の長い木製テーブル、黒い柱のディスプレイ、窓の金色の装飾まで一致させることはできなかった。そのため、この段階ではSanomakahvilaを有力候補に留めた。</p>
+<h4 id="yummy-s8">3. 同じ建物にあるFazer Caféを調べる</h4>
+<p>Sanomataloのカフェについてさらに調べると、2017年5月30日に <strong>Fazer Café Sanomatalo</strong> が同建物の地上階に開業していることがわかった。</p>
+<p><a href="https://news.cision.com/fi/fazer-group/r/fazer-cafes-avaa-uuden-kahvilan-sanomataloon--helsingin-ydinkeskustaan,c2276399" rel="noopener noreferrer" target="_blank">Fazer Groupの開業時の公式発表</a>には、店舗名と所在地が明記されている。また、サラダも提供していることが確認できる。</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>項目</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>店舗名</td>
+<td>Fazer Café Sanomatalo</td>
+</tr>
+<tr>
+<td>建物名</td>
+<td>Sanomatalo</td>
+</tr>
+<tr>
+<td>住所</td>
+<td>Töölönlahdenkatu 2, 00100 Helsinki</td>
+</tr>
+<tr>
+<td>国</td>
+<td>フィンランド</td>
+</tr>
+<tr>
+<td>開業日</td>
+<td>2017年5月30日</td>
+</tr>
+</tbody>
+</table></div>
+<p>これにより、Sanomakahvilaだけでなく、Fazer Café Sanomataloも解答候補となった。</p>
+<h3 id="yummy-s9">使用した検索キーワード</h3>
+<p>調査で着目した主な固有名詞・検索キーワードは以下のとおり。</p>
+<pre><code class="language-text">Helsingin Sanomat
+Helsinki
+Sanomakahvila
+Sanomatalo
+Fazer Café Sanomatalo
+</code></pre>
+<h3 id="yummy-s10">特定に至った根拠</h3>
+<p>写真の新聞からヘルシンキを候補とし、新聞を読めるカフェという特徴からSanomataloにたどり着いた。さらに、過去の店舗情報と2017年の開業発表を調べることで、同建物内のFazer Café Sanomataloという店名を得ることができた。</p>
+<p>過去の店内写真だけでは内装の完全な一致を確認できなかったが、最終的に正解となった店舗は <strong>Fazer Café Sanomatalo</strong> だった。</p>
+<h2 id="yummy-s11">Flag</h2><button class="code-copy" data-copy="Fazer Café Sanomatalo" type="button">COPY</button>
+<pre><code class="language-text">Fazer Café Sanomatalo
+</code></pre>
+<h2 id="yummy-s12">References</h2>
+<ul>
+<li><a href="https://joukolatar.blogspot.com/2014/05/sanomakahvila-mammojen-ja-vauvojen.html" rel="noopener noreferrer" target="_blank">JOUKOLATAR — Sanomakahvila - mammojen ja vauvojen olohuone</a> — 2014年5月22日の訪問記事。旧店舗の内装、料理、新聞・雑誌の提供に関する情報</li>
+<li><a href="https://www.sanoma.fi/news/2013/news-imported-from-wp/uusi-sanomakahvila-elaa-kaupunkilaisten-rytmissa/" rel="noopener noreferrer" target="_blank">Sanoma — Uusi Sanomakahvila elää kaupunkilaisten rytmissä</a> — 2013年の開業発表、サラダ・スープビュッフェの情報</li>
+<li><a href="https://news.cision.com/fi/fazer-group/r/fazer-cafes-avaa-uuden-kahvilan-sanomataloon--helsingin-ydinkeskustaan,c2276399" rel="noopener noreferrer" target="_blank">Fazer Group — Fazer Cafés avaa uuden kahvilan Sanomataloon, Helsingin ydinkeskustaan</a> — 2017年5月30日の開業発表、正式な店名と所在地</li>
+<li><a href="https://www.fazer.fi/fazer-cafe/kahvilat/fazer-cafe-sanomatalo/" rel="noopener noreferrer" target="_blank">Fazer Café Sanomatalo — 公式サイト</a> — 店舗情報</li>
+</ul>
+<p>今回のように料理そのものから店舗を絞り込むことが難しい場合、新聞などの背景に写り込んだ印刷物が、国や都市、さらには建物を特定する手掛かりになる。また、過去の訪問記事を利用する場合は、その当時の店舗名と後年の店舗名を区別することも重要である。</p>
+</article></div><nav class="nextprev" aria-label="前後の記事"><a href="../ramen/index.html">← ramen</a><a href="../unagi/index.html">unagi →</a></nav></main><footer class="footer"><span>OPEN xINT CTF / 2026</span><span>INFORMATION ARCHIVE &nbsp; — &nbsp; VOL. 02</span></footer></div><script src="../assets/app.js" defer></script></body></html>

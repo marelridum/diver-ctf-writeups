@@ -1,0 +1,22 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#171718"><title>ramen — Open xINT CTF 2026</title><link rel="stylesheet" href="../assets/style.css"></head><body class=""><div class="read-progress" aria-hidden="true"></div><div class="shell"><header class="mast"><a class="brand" href="../index.html"><span class="mark">⌁</span><span>Open xINT / 2026</span></a><div class="mast-right"><span class="signal-state"><i class="pulse"></i>RECORD ONLINE</span><a href="../index.html">INDEX ↗</a></div></header><main><header class="article-header"><div><a class="back" href="../index.html">← ALL RECORDS</a><h1>ramen</h1><div class="article-meta"><span class="status">SOLVED</span><span>100 PT</span><span>GEOINT / 法人情報</span></div></div><div class="article-number">/04</div></header><div class="reading"><nav class="toc" aria-label="記事の目次"><p class="toc-title">/ CONTENTS</p><a class="" href="#ramen-s1">Challenge</a><a class="" href="#ramen-s3">Investigation</a><a class="sub" href="#ramen-s4">1. 伝票からメニューを読み取る</a><a class="sub" href="#ramen-s5">2. メニューと店内の特徴を照合する</a><a class="sub" href="#ramen-s6">3. 法人番号を調べる</a><a class="" href="#ramen-s7">Flag</a><a class="" href="#ramen-s8">References</a></nav><article class="prose"><h2 id="ramen-s1">Challenge</h2>
+<p>このラーメンを出しているお店の法人番号は？</p>
+<h3 id="ramen-s2">English</h3>
+<p>What is the corporate number of the company that operates the restaurant serving this ramen?</p>
+<h2 id="ramen-s3">Investigation</h2>
+<h3 id="ramen-s4">1. 伝票からメニューを読み取る</h3>
+<p>ラーメンの見た目だけで店舗を特定するのは難しいため、写真に写り込んだ伝票に着目した。「回鍋肉定食」「生姜焼き定食」「味噌ラーメン」「ミニ麻」の文字を読み取ることができた。「ミニ麻」はミニ麻婆丼の略と考えられる。</p>
+<h3 id="ramen-s5">2. メニューと店内の特徴を照合する</h3>
+<p>これらのメニューを組み合わせて検索すると、東京都港区赤坂の「赤坂サクラサカス」が候補に挙がった。2025年8月30日の訪問記事には、問題画像の伝票と対応する生姜焼き・回鍋肉の定食、味噌ラーメンとミニ麻婆丼のセットが掲載されている。卓上ののりたま・ゆかり、QRコードによる注文、料理の盛り付けも比較材料となった。</p>
+<h3 id="ramen-s6">3. 法人番号を調べる</h3>
+<p>設問が求めているのは店舗名ではなく運営法人の法人番号である。店舗公式サイトの会社概要から運営法人が株式会社H2クリエイティブであることを確認し、Gビズインフォの法人情報と照合した。</p>
+<p>法人番号は <code>4010401161931</code> である。</p>
+<h2 id="ramen-s7">Flag</h2><button class="code-copy" data-copy="4010401161931" type="button">COPY</button>
+<p><code>4010401161931</code></p>
+<h2 id="ramen-s8">References</h2>
+<ul>
+<li><a href="https://note.com/naotomonma/n/n30c73a242829" rel="noopener noreferrer" target="_blank">門馬直人「赤坂サカスではない赤坂のサカス」（2025年8月30日）</a></li>
+<li><a href="https://sakurasacas.com/company/" rel="noopener noreferrer" target="_blank">赤坂サクラサカス — 会社概要</a></li>
+<li><a href="https://info.gbiz.go.jp/hojin/ichiran?hojinBango=4010401161931" rel="noopener noreferrer" target="_blank">Gビズインフォ — 株式会社H2クリエイティブ</a></li>
+<li><a href="https://www.houjin-bangou.nta.go.jp/" rel="noopener noreferrer" target="_blank">国税庁法人番号公表サイト</a></li>
+</ul>
+</article></div><nav class="nextprev" aria-label="前後の記事"><a href="../numprint/index.html">← numprint</a><a href="../yummy/index.html">yummy →</a></nav></main><footer class="footer"><span>OPEN xINT CTF / 2026</span><span>INFORMATION ARCHIVE &nbsp; — &nbsp; VOL. 02</span></footer></div><script src="../assets/app.js" defer></script></body></html>

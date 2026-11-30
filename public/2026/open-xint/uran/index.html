@@ -1,0 +1,74 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#171718"><title>uran — Open xINT CTF 2026</title><link rel="stylesheet" href="../assets/style.css"></head><body class=""><div class="read-progress" aria-hidden="true"></div><div class="shell"><header class="mast"><a class="brand" href="../index.html"><span class="mark">⌁</span><span>Open xINT / 2026</span></a><div class="mast-right"><span class="signal-state"><i class="pulse"></i>RECORD ONLINE</span><a href="../index.html">INDEX ↗</a></div></header><main><header class="article-header"><div><a class="back" href="../index.html">← ALL RECORDS</a><h1>uran</h1><div class="article-meta"><span class="status">SOLVED</span><span>100 PT</span><span>OSINT / 測定データ</span></div></div><div class="article-number">/07</div></header><div class="reading"><nav class="toc" aria-label="記事の目次"><p class="toc-title">/ CONTENTS</p><a class="" href="#uran-s1">Challenge</a><a class="" href="#uran-s3">Investigation</a><a class="sub" href="#uran-s4">初期分析と着眼点</a><a class="sub" href="#uran-s5">調査手順</a><a class="sub" href="#uran-s10">特定の根拠と解答</a><a class="sub" href="#uran-s11">使用した検索クエリ</a><a class="" href="#uran-s12">Flag</a><a class="" href="#uran-s13">References</a></nav><article class="prose"><h2 id="uran-s1">Challenge</h2>
+<p>2025年8月、モンゴルでウラン鉱山周辺の放射線調査を行っていたロシア人科学者が、現地当局に拘束された。この科学者が拘束当日に記録した放射線測定データについて、最も高い線量率が記録された地点の緯度・経度を特定せよ。</p>
+<p>フラグ形式： 緯度、経度の順に十進度形式で小数点以下6桁まで記入すること。半角カンマで区切り、スペースは入れない。 例：11.123456,111.123456</p>
+<h3 id="uran-s2">English</h3>
+<p>In August 2025, a Russian scientist conducting radiation surveys near a uranium mine in Mongolia was detained by local authorities.</p>
+<p>Using the radiation measurement data recorded by the scientist on the day of his detention, identify the latitude and longitude of the location where the highest dose rate was recorded.</p>
+<p>Flag format: Enter the latitude and longitude, in decimal degrees with exactly six decimal places. Separate them with an ASCII comma, with no spaces.</p>
+<p>Example: 11.123456,111.123456</p>
+<h2 id="uran-s3">Investigation</h2>
+<h3 id="uran-s4">初期分析と着眼点</h3>
+<p>問題文から必要な情報は、①拘束された科学者の氏名、②拘束日、③当日に記録された放射線測定データ、④そのデータに含まれる最高線量率の測定地点、の4点に整理できる。</p>
+<p>「ウラン鉱山の位置」ではなく、「拘束当日に記録された測定値の最大地点」が問われている。したがって鉱山の代表座標を探すだけでは解答にならず、事件の報道から測定記録そのものへ辿る必要がある。</p>
+<h3 id="uran-s5">調査手順</h3>
+<h4 id="uran-s6">1. 拘束された科学者と日付を特定する</h4>
+<p>拘束事件を英語・ロシア語で検索したところ、ロシアの報道機関RBCによる2025年8月19日の記事が見つかった。</p>
+<p>記事によれば、モンゴル当局に拘束されたのはロシア人の物理学者 <strong>アンドレイ・オジャロフスキー（Andrey Ozharovsky／Андрей Ожаровский）</strong>。拘束は<strong>2025年8月19日</strong>で、現場はモンゴル東部の旧ウラン鉱山<strong>マルダイ（Mardai／Мардай）</strong>周辺だった。</p>
+<ul>
+<li><a href="https://www.rbc.ru/rbcfreenews/68a4af469a79472ea4440764?from=right_column_materials_3" rel="noopener noreferrer" target="_blank">RBC — В Монголии задержали российского физика-ядерщика Ожаровского（2025年8月19日）</a></li>
+</ul>
+<h4 id="uran-s7">2. 本人の投稿と測定データの公開先を調べる</h4>
+<p>科学者本人のTelegramチャンネル <strong>@Ozharovsky</strong> を調査対象とし、測定地図の公開先として <strong>AtomFast／AtomCloud</strong> を特定した。</p>
+<ul>
+<li><a href="https://t.me/Ozharovsky/1105" rel="noopener noreferrer" target="_blank">本人のTelegram投稿</a></li>
+<li><a href="https://atomfast.net/maps/show/3771/" rel="noopener noreferrer" target="_blank">AtomFastの測定地図</a></li>
+</ul>
+<p>AtomFastは、放射線測定器による測定値と位置情報を地図上で公開するサービスである。今回の設問では、報道に掲載された一般的な地名よりも、拘束日の測定トラックを見つけることが重要になる。</p>
+<h4 id="uran-s8">3. 拘束当日の測定記録を確認する</h4>
+<p>モンゴルのファクトチェック機関 <strong>Mongolian Fact Checking Center（MFCC）</strong> が、2025年8月22日に事件に関連する測定地図を検証していた。</p>
+<p>MFCCの記事には、対象の記録名が次のように明記されている。</p>
+<pre><code class="language-text">Martai, uranium mining 8850 19_08_2025_15_46_07
+</code></pre>
+<p>記録名に含まれる <code>19_08_2025</code> が拘束日と一致する。また、記事には地図を拡大した画像が掲載されており、約 <strong>2.80 µSv/h</strong> を示す赤色の測定点と、約 <strong>0.62 µSv/h</strong> を示す青色の測定点について説明されている。</p>
+<p>保存画像ではカラースケールの上端が <strong>2.82 µSv/h</strong> と表示され、赤色の測定地点は拡大図で2か所確認できる。ただし、カラースケールの上限値をそのまま個別の測定点の最高値とみなすことはできず、色分けされた画像だけから小数点以下6桁の座標を読み取ることもできない。</p>
+<ul>
+<li><a href="https://mfcc.mn/factcheck-1551/" rel="noopener noreferrer" target="_blank">MFCC — Factcheck #1551（2025年8月22日）</a></li>
+<li><a href="https://mfcc.mn/wp-content/uploads/2025/08/Screenshot-2025-08-22-at-13.26.07.png" rel="noopener noreferrer" target="_blank">MFCC掲載の測定地図画像</a></li>
+</ul>
+<h4 id="uran-s9">4. 別の放射線地図サービスも調べる</h4>
+<p>補助的な確認先として <strong>Dose Map</strong> を調査した。Dose MapはAtomFastから公開された測定トラックも収集しているが、公式のデータベース統計によれば、速度や位置精度によるフィルタリングの結果、元のトラック点の約40%が取り込まれる。</p>
+<p>このため、Dose Map上の表示だけを元データの全測定点の最大値と同一視せず、拘束当日のAtomFastの記録を基準とした。</p>
+<ul>
+<li><a href="https://dosemap.org/info/stat/" rel="noopener noreferrer" target="_blank">Dose Map — データベース統計</a></li>
+</ul>
+<h3 id="uran-s10">特定の根拠と解答</h3>
+<p>対象を絞り込む根拠は以下のとおり。</p>
+<ol>
+<li><strong>人物の一致：</strong> 拘束された科学者はアンドレイ・オジャロフスキー。</li>
+<li><strong>日付の一致：</strong> 拘束日とAtomFastの記録名の日付が、いずれも2025年8月19日。</li>
+<li><strong>場所の一致：</strong> 報道の現場はマルダイ周辺で、測定記録名にも <code>Martai, uranium mining</code> とある。</li>
+<li><strong>測定記録の存在：</strong> MFCCが当該トラック名と測定地図を2025年8月22日の記事で取り上げている。</li>
+</ol>
+<p>AtomFastの測定地図で確認した最高線量率は <strong>2.819 µSv/h</strong> であり、その測定地点の座標は <strong>北緯49.098068度、東経114.354477度</strong> だった。フラグは次のとおり。</p>
+<h3 id="uran-s11">使用した検索クエリ</h3>
+<p>調査では、拘束事件、科学者名、測定サービス名を組み合わせて検索した。</p>
+<pre><code class="language-text">Андрей Ожаровский задержан Монголия 19 августа 2025 Мардай радиация AtomFast
+Andrey Ozharovsky detained Mongolia 19 August 2025 AtomFast measurements radiation Mardai
+site:mfcc.mn "Martai" "AtomFast"
+site:atomfast.net/maps/show/3771
+</code></pre>
+<h2 id="uran-s12">Flag</h2><button class="code-copy" data-copy="49.098068,114.354477" type="button">COPY</button>
+<pre><code class="language-text">49.098068,114.354477
+</code></pre>
+<h2 id="uran-s13">References</h2>
+<ol>
+<li><a href="https://www.rbc.ru/rbcfreenews/68a4af469a79472ea4440764?from=right_column_materials_3" rel="noopener noreferrer" target="_blank">RBC — 2025年8月19日の拘束報道</a></li>
+<li><a href="https://theins.ru/news/284199" rel="noopener noreferrer" target="_blank">The Insider — 科学者の拘束に関する報道（2025年8月19日）</a></li>
+<li><a href="https://t.me/Ozharovsky/1105" rel="noopener noreferrer" target="_blank">Andrey Ozharovsky — Telegram投稿</a></li>
+<li><a href="https://atomfast.net/maps/show/3771/" rel="noopener noreferrer" target="_blank">AtomFast／AtomCloud — 対象測定地図</a></li>
+<li><a href="https://mfcc.mn/factcheck-1551/" rel="noopener noreferrer" target="_blank">MFCC — Factcheck #1551</a></li>
+<li><a href="https://mfcc.mn/wp-content/uploads/2025/08/Screenshot-2025-08-22-at-13.26.07.png" rel="noopener noreferrer" target="_blank">MFCC — AtomFast測定地図の保存画像</a></li>
+<li><a href="https://atomfast.net/en/maps/guide" rel="noopener noreferrer" target="_blank">AtomCloud — How to read the radiation map</a></li>
+<li><a href="https://dosemap.org/info/stat/" rel="noopener noreferrer" target="_blank">Dose Map — データベース統計</a></li>
+</ol>
+</article></div><nav class="nextprev" aria-label="前後の記事"><a href="../unagi/index.html">← unagi</a><a href="../einstein/index.html">einstein →</a></nav></main><footer class="footer"><span>OPEN xINT CTF / 2026</span><span>INFORMATION ARCHIVE &nbsp; — &nbsp; VOL. 02</span></footer></div><script src="../assets/app.js" defer></script></body></html>
